@@ -44,7 +44,11 @@ const COUNTRY_OPTIONS = [
   { code: "OTHER", label: "Other Country (USD $)" },
 ];
 
-export function RegisterForm() {
+interface RegisterFormProps {
+  onSwitchToLogin?: () => void;
+}
+
+export function RegisterForm({ onSwitchToLogin }: RegisterFormProps = {}) {
   const router = useRouter();
   const { registerDemo } = useAuth();
   const { country: detectedCountry, currency } = useCurrency();
@@ -356,24 +360,25 @@ export function RegisterForm() {
 
       <GoogleSignInButton role="student" label="Sign up with Google" />
 
-      <div className="border-t border-[#E5E7EB] pt-5 text-center text-sm text-[#6B7280] space-y-2">
+      <div className="border-t border-[#E5E7EB] pt-5 text-center text-sm text-[#6B7280]">
         <p>
           Already have a student account?{" "}
-          <Link
-            href="/login?role=student"
-            className="font-semibold text-[#6B8F71] hover:underline"
-          >
-            Sign In
-          </Link>
-        </p>
-        <p className="text-xs text-[#6B7280]">
-          Registration is for students only. Looking to teach?{" "}
-          <Link
-            href="/become-instructor"
-            className="font-semibold text-[#6B8F71] hover:underline"
-          >
-            Apply to become an instructor →
-          </Link>
+          {onSwitchToLogin ? (
+            <button
+              type="button"
+              onClick={onSwitchToLogin}
+              className="font-semibold text-[#6B8F71] hover:underline"
+            >
+              Sign In
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="font-semibold text-[#6B8F71] hover:underline"
+            >
+              Sign In
+            </Link>
+          )}
         </p>
       </div>
     </div>

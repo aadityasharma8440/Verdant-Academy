@@ -43,8 +43,11 @@ export function middleware(request: NextRequest) {
       return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
     }
 
-    // Protected Instructor routes (404 when unauthenticated)
+    // Protected Instructor routes (except instructor login page itself)
     if (pathname.startsWith("/instructor")) {
+      if (pathname === "/instructor/login") {
+        return NextResponse.next();
+      }
       return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
     }
 
@@ -84,6 +87,9 @@ export function middleware(request: NextRequest) {
 
   // Protect Instructor Area against non-instructor authenticated roles
   if (pathname.startsWith("/instructor")) {
+    if (pathname === "/instructor/login") {
+      return NextResponse.next();
+    }
     if (role !== "instructor") {
       return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
     }

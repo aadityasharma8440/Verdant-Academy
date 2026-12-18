@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CheckCircle2,
+  Globe,
   GraduationCap,
   ImagePlus,
   Loader2,
@@ -362,6 +363,15 @@ export function BecomeInstructorForm() {
           </div>
         </div>
       )}
+
+      <div className="border-t border-[#E5E7EB] pt-4 text-center">
+        <Button asChild variant="outline" className="w-full gap-2">
+          <Link href="/">
+            <Globe className="h-4 w-4 text-[#6B8F71]" />
+            Go to Public Website
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }
