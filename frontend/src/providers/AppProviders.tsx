@@ -11,6 +11,7 @@ import { AdminProvider } from "@/providers/AdminProvider";
 import { StoreProvider } from "@/context/StoreContext";
 import { CartWishlistDrawer } from "@/components/modals/CartWishlistDrawer";
 import { AuthPhaseDialog } from "@/components/modals/AuthPhaseDialog";
+import { TechLiquidCursor } from "@/components/common/TechLiquidCursor";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -29,6 +30,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                   {children}
                   <CartWishlistDrawer />
                   <AuthPhaseDialog />
+                  <TechLiquidCursor />
                   <Toaster
                     position="bottom-right"
                     toastOptions={{
