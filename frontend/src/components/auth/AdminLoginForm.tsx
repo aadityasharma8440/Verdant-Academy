@@ -115,7 +115,7 @@ export function AdminLoginForm() {
           Sign In as Administrator
         </h2>
         <p className="mt-1 text-sm text-[#6B7280]">
-          Enter your authorized Verdant Academy administrative credentials to access system management.
+          Enter your authorized CoreCraft administrative credentials to access system management.
         </p>
       </div>
 

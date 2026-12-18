@@ -6,7 +6,7 @@ import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
 export const metadata: Metadata = {
   title: "Reset Password",
   description:
-    "Set a new password for your Verdant Academy account.",
+    "Set a new password for your CoreCraft account.",
 };
 
 export default function ResetPasswordPage() {

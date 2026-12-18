@@ -122,7 +122,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <FadeInView>
             <SectionHeading
-              badge="Why Verdant Academy"
+              badge="Why CoreCraft"
               title="Designed for Focused, Lasting Mastery"
               description="We strip away visual noise and superficial tutorials so you can learn skills that genuinely compound."
               align="center"
@@ -164,7 +164,7 @@ export default async function HomePage() {
           <FadeInView>
             <SectionHeading
               badge="Simple Process"
-              title="How Verdant Academy Works"
+              title="How CoreCraft Works"
               description="Start learning in minutes with clear paths, free lesson previews, and lifetime access."
               align="center"
             />

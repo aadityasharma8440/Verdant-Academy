@@ -87,7 +87,7 @@ const DEFAULT_CATEGORIES = [
 
 async function seedCategoriesAndDemoCourses() {
   console.log("==================================================");
-  console.log("   Verdant Academy - Categories & Courses Seeder");
+  console.log("   CoreCraft - Categories & Courses Seeder");
   console.log("==================================================");
 
   try {
@@ -108,7 +108,7 @@ async function seedCategoriesAndDemoCourses() {
     let instructor = await User.findOne({ role: USER_ROLES.INSTRUCTOR });
     if (!instructor) {
       console.log("[SEED COURSES] No instructor found. Finding or creating baseline demo instructor.");
-      instructor = await User.findOne({ email: "instructor@verdantacademy.com" });
+      instructor = await User.findOne({ email: "instructor@corecraft.com" });
     }
 
     if (instructor) {

@@ -28,11 +28,11 @@ import {
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about Verdant Academy's mission, values, story, and the team building a calm, practical online learning platform.",
+    "Learn about CoreCraft's mission, values, story, and the team building a calm, practical online learning platform.",
   openGraph: {
-    title: "About Us | Verdant Academy",
+    title: "About Us | CoreCraft",
     description:
-      "Learn about Verdant Academy's mission, values, story, and leadership team.",
+      "Learn about CoreCraft's mission, values, story, and leadership team.",
     type: "website",
   },
 };
@@ -55,7 +55,7 @@ export default function AboutPage() {
           />
           <div className="mt-6 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-6">
-              <Badge>About Verdant Academy</Badge>
+              <Badge>About CoreCraft</Badge>
               <h1 className="text-3xl font-bold tracking-tight text-[#1F2937] sm:text-4xl lg:text-5xl lg:leading-[1.15]">
                 Calm, Practical Education for Modern Builders.
               </h1>
@@ -67,7 +67,7 @@ export default function AboutPage() {
               <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-3 shadow-xs">
                 <Image
                   src="/images/about-campus.svg"
-                  alt="Verdant Academy structured learning environment"
+                  alt="CoreCraft structured learning environment"
                   width={600}
                   height={420}
                   priority
@@ -93,7 +93,7 @@ export default function AboutPage() {
             </div>
             <FadeInView className="space-y-4 text-base leading-relaxed text-[#374151] lg:col-span-8">
               <p>
-                Verdant Academy started in 2023 when a small group of engineers, product designers, and curriculum leads noticed a growing gap in online education: learners were overwhelmed by bloated video libraries, flashy dashboards, and shallow tutorials that skipped real-world trade-offs.
+                CoreCraft started in 2023 when a small group of engineers, product designers, and curriculum leads noticed a growing gap in online education: learners were overwhelmed by bloated video libraries, flashy dashboards, and shallow tutorials that skipped real-world trade-offs.
               </p>
               <p>
                 We set out to build a quieter alternative—one modeled on thoughtful editorial design, clear syllabi, and courses taught exclusively by active practitioners. Every module is reviewed for clarity, pacing, and practical utility before launch.
@@ -164,7 +164,7 @@ export default function AboutPage() {
           <FadeInView>
             <SectionHeading
               badge="Platform Strengths"
-              title="Why Choose Verdant Academy"
+              title="Why Choose CoreCraft"
               description="Four principles that differentiate our curriculum from typical video course marketplaces."
             />
           </FadeInView>
@@ -229,7 +229,7 @@ export default function AboutPage() {
           <FadeInView>
             <SectionHeading
               badge="Leadership"
-              title="Meet the Team Behind Verdant"
+              title="Meet the Team Behind CoreCraft"
               description="Educators, engineers, and designers dedicated to raising the craft of online learning."
               align="center"
             />

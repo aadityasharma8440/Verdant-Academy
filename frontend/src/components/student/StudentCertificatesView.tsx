@@ -453,7 +453,7 @@ export function StudentCertificatesView() {
               <EmptyState
                 icon={<Award className="h-8 w-8 text-[#6B8F71]" />}
                 title="No certificates earned yet"
-                description="Finish 100% of an enrolled course and pass its 70% certificate test to unlock your official Verdant Academy certificate."
+                description="Finish 100% of an enrolled course and pass its 70% certificate test to unlock your official CoreCraft certificate."
                 actionLabel="Go to My Learning"
                 actionHref="/student/my-courses"
               />

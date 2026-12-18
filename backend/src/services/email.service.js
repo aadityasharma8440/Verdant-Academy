@@ -3,7 +3,7 @@ const env = require("../config/env.config");
 const logger = require("../utils/logger");
 
 /**
- * Verdant Academy - Email Service
+ * CoreCraft - Email Service
  * Powered by Resend with safe development and test simulation fallbacks.
  * Never throws uncaught exceptions to ensure caller stability.
  */
@@ -72,7 +72,7 @@ function escapeHtml(str) {
 // ---------------------------------------------------------------------------
 
 const BRAND = {
-  name: "Verdant Academy",
+  name: "CoreCraft",
   primaryColor: "#16A34A",
   primaryHover: "#15803D",
   darkGreen: "#0F3E29",
@@ -89,7 +89,7 @@ const BRAND = {
  * Base Email Layout Wrapper
  */
 function wrapEmailLayout({ title, previewText, contentHtml, footerExtraHtml = "" }) {
-  const supportEmail = env.EMAIL_SUPPORT || "support@verdantacademy.com";
+  const supportEmail = env.EMAIL_SUPPORT || "support@corecraft.com";
   const frontendUrl = env.FRONTEND_URL || "http://localhost:3000";
   const currentYear = new Date().getFullYear();
 
@@ -141,7 +141,7 @@ function wrapEmailLayout({ title, previewText, contentHtml, footerExtraHtml = ""
                       <span style="font-size: 20px; line-height: 36px; color: #FFFFFF;">&#127793;</span>
                     </td>
                     <td style="padding-left: 10px;">
-                      <span style="font-size: 20px; font-weight: 700; color: ${BRAND.darkGreen}; letter-spacing: -0.5px;">Verdant</span>
+                      <span style="font-size: 20px; font-weight: 700; color: ${BRAND.darkGreen}; letter-spacing: -0.5px;">CoreCraft</span>
                       <span style="font-size: 20px; font-weight: 400; color: ${BRAND.textColor};">Academy</span>
                     </td>
                   </tr>
@@ -201,7 +201,7 @@ function generateVerificationEmail({ name, verificationUrl, otpCode = "", expire
       Hello <strong style="color: ${BRAND.textColor};">${safeName}</strong>,
     </p>
     <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: ${BRAND.mutedText};">
-      Welcome to Verdant Academy! Please confirm your email address to activate your account, track your course progress, and access your dashboard.
+      Welcome to CoreCraft! Please confirm your email address to activate your account, track your course progress, and access your dashboard.
     </p>
     ${
       safeOtp
@@ -225,7 +225,7 @@ function generateVerificationEmail({ name, verificationUrl, otpCode = "", expire
 
     <div style="background-color: ${BRAND.neutralBg}; border-left: 3px solid ${BRAND.primaryColor}; padding: 12px 16px; border-radius: 4px; margin: 24px 0;">
       <p style="margin: 0; font-size: 13px; color: ${BRAND.mutedText}; line-height: 1.5;">
-        <strong>Security Notice:</strong> This verification link will expire in <strong>${safeHours} hours</strong>. If you did not create an account on Verdant Academy, you can safely ignore this email.
+        <strong>Security Notice:</strong> This verification link will expire in <strong>${safeHours} hours</strong>. If you did not create an account on CoreCraft, you can safely ignore this email.
       </p>
     </div>
 
@@ -237,16 +237,16 @@ function generateVerificationEmail({ name, verificationUrl, otpCode = "", expire
 
   const html = wrapEmailLayout({
     title: subject,
-    previewText: `Please verify your email address to activate your Verdant Academy account.`,
+    previewText: `Please verify your email address to activate your CoreCraft account.`,
     contentHtml,
   });
 
   const text = `Hello ${name || "Learner"},\n\n` +
-    `Welcome to Verdant Academy! Please verify your email address to activate your account:\n\n` +
+    `Welcome to CoreCraft! Please verify your email address to activate your account:\n\n` +
     `${verificationUrl}\n\n` +
     `This link will expire in ${expiresHours} hours.\n` +
     `If you did not create an account, you can safely ignore this message.\n\n` +
-    `— The Verdant Academy Team`;
+    `— The CoreCraft Team`;
 
   return { subject, html, text };
 }
@@ -269,7 +269,7 @@ function generatePasswordResetEmail({ name, resetUrl, expiresMinutes = 15 }) {
       Hello <strong style="color: ${BRAND.textColor};">${safeName}</strong>,
     </p>
     <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: ${BRAND.mutedText};">
-      We received a request to reset the password for your Verdant Academy account. Click the button below to choose a secure new password:
+      We received a request to reset the password for your CoreCraft account. Click the button below to choose a secure new password:
     </p>
 
     <!-- Action Button -->
@@ -297,16 +297,16 @@ function generatePasswordResetEmail({ name, resetUrl, expiresMinutes = 15 }) {
 
   const html = wrapEmailLayout({
     title: subject,
-    previewText: `Instructions to securely reset your Verdant Academy password.`,
+    previewText: `Instructions to securely reset your CoreCraft password.`,
     contentHtml,
   });
 
   const text = `Hello ${name || "User"},\n\n` +
-    `We received a request to reset your Verdant Academy password. Use the link below to choose a new password:\n\n` +
+    `We received a request to reset your CoreCraft password. Use the link below to choose a new password:\n\n` +
     `${resetUrl}\n\n` +
     `This single-use link expires in ${expiresMinutes} minutes.\n` +
     `If you did not request this reset, you can safely ignore this email.\n\n` +
-    `— The Verdant Academy Team`;
+    `— The CoreCraft Team`;
 
   return { subject, html, text };
 }
@@ -319,7 +319,7 @@ function generateNotificationEmail({ name, title, message, actionUrl = "", actio
   const safeTitle = escapeHtml(title || "Account Notification");
   const safeMessage = escapeHtml(message || "").replace(/\n/g, "<br>");
   const safeActionUrl = escapeHtml(actionUrl);
-  const safeActionText = escapeHtml(actionText || "View in Verdant Academy");
+  const safeActionText = escapeHtml(actionText || "View in CoreCraft");
 
   const subject = `${title ? `${title} | ` : ""}${BRAND.name}`;
 
@@ -351,7 +351,7 @@ function generateNotificationEmail({ name, title, message, actionUrl = "", actio
 
   const html = wrapEmailLayout({
     title: subject,
-    previewText: title || "New notification from Verdant Academy",
+    previewText: title || "New notification from CoreCraft",
     contentHtml,
   });
 
@@ -359,7 +359,7 @@ function generateNotificationEmail({ name, title, message, actionUrl = "", actio
     `${title}\n\n` +
     `${message}\n\n` +
     (actionUrl ? `Take action here: ${actionUrl}\n\n` : "") +
-    `— The Verdant Academy Team`;
+    `— The CoreCraft Team`;
 
   return { subject, html, text };
 }

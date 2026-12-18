@@ -171,7 +171,7 @@ export function VerifyEmailCard() {
             Verifying Your Email Address...
           </h2>
           <p className="mx-auto max-w-md text-sm leading-relaxed text-[#6B7280]">
-            Please wait while we confirm your security verification token with the Verdant Academy servers.
+            Please wait while we confirm your security verification token with the CoreCraft servers.
           </p>
         </div>
       )}

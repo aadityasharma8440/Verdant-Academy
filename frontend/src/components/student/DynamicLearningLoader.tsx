@@ -58,7 +58,7 @@ function mapClassroomToCourse(data: ClassroomData): Course {
   if (rawLevel === "intermediate") level = "Intermediate";
   else if (rawLevel === "advanced") level = "Advanced";
 
-  const instructorName = course.instructor?.name || "Verdant Instructor";
+  const instructorName = course.instructor?.name || "CoreCraft Instructor";
 
   return {
     id: course.id,

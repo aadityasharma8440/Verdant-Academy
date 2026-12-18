@@ -393,7 +393,7 @@ export function AdminInstructorApplicationsView() {
               </div>
 
               <div className="rounded-[8px] bg-[#F9FAF9] p-3">
-                <span className="font-semibold text-[#374151]">Why Teach on Verdant Learning?</span>
+                <span className="font-semibold text-[#374151]">Why Teach on CoreCraft?</span>
                 <p className="mt-1 leading-relaxed text-[#4B5563]">{viewingApp.whyTeach}</p>
               </div>
 

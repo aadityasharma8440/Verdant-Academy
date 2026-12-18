@@ -2,7 +2,7 @@ import type { LegalDocument } from "@/types";
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Privacy Policy",
-  subtitle: "How Verdant Academy handles information across our frontend demonstration platform.",
+  subtitle: "How CoreCraft handles information across our frontend demonstration platform.",
   lastUpdated: "November 1, 2026",
   disclaimer:
     "Placeholder Legal Notice: This document contains structured placeholder content created for UI demonstration and must be reviewed and customized by qualified legal counsel before production deployment.",
@@ -11,7 +11,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       id: "overview",
       title: "1. Overview & Scope",
       paragraphs: [
-        "Verdant Academy respects your privacy and is committed to transparent data practices. This placeholder Privacy Policy outlines the types of information a production learning platform typically collects, how it is used, and the choices available to learners and instructors.",
+        "CoreCraft respects your privacy and is committed to transparent data practices. This placeholder Privacy Policy outlines the types of information a production learning platform typically collects, how it is used, and the choices available to learners and instructors.",
         "Note that in this frontend-only demonstration build, no backend servers, external databases, or third-party tracking pipelines receive your inputs.",
       ],
     },
@@ -50,7 +50,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       id: "your-rights",
       title: "5. Your Privacy Rights & Contact",
       paragraphs: [
-        "You may clear locally stored wishlist and cart preferences at any time through your browser settings or via the cart drawer controls. For questions regarding this placeholder policy, reach out through our Contact page or at privacy@verdantacademy.example.",
+        "You may clear locally stored wishlist and cart preferences at any time through your browser settings or via the cart drawer controls. For questions regarding this placeholder policy, reach out through our Contact page or at privacy@corecraft.example.",
       ],
     },
   ],
@@ -58,7 +58,7 @@ export const PRIVACY_POLICY: LegalDocument = {
 
 export const TERMS_AND_CONDITIONS: LegalDocument = {
   title: "Terms & Conditions",
-  subtitle: "Guidelines governing use of Verdant Academy courses, content, and community spaces.",
+  subtitle: "Guidelines governing use of CoreCraft courses, content, and community spaces.",
   lastUpdated: "November 1, 2026",
   disclaimer:
     "Placeholder Legal Notice: These Terms & Conditions are placeholder content prepared for demonstration purposes and require formal legal review prior to commercial launch.",
@@ -67,14 +67,14 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
       id: "acceptance",
       title: "1. Acceptance of Terms",
       paragraphs: [
-        "By accessing or browsing Verdant Academy, you agree to abide by these placeholder Terms & Conditions and all applicable laws. If you do not agree with any provision, please discontinue use of the platform.",
+        "By accessing or browsing CoreCraft, you agree to abide by these placeholder Terms & Conditions and all applicable laws. If you do not agree with any provision, please discontinue use of the platform.",
       ],
     },
     {
       id: "course-license",
       title: "2. Course Enrollment & Personal License",
       paragraphs: [
-        "When you enroll in a course on Verdant Academy, you receive a personal, non-exclusive, non-transferable license to view course lessons and use downloadable starter resources for your own learning and professional projects.",
+        "When you enroll in a course on CoreCraft, you receive a personal, non-exclusive, non-transferable license to view course lessons and use downloadable starter resources for your own learning and professional projects.",
       ],
       bullets: [
         "You may download included templates and reference code for personal or internal work.",
@@ -93,7 +93,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
       id: "instructor-standards",
       title: "4. Instructor Contributions & Quality",
       paragraphs: [
-        "Instructors commit to providing accurate, original educational materials and treating learners respectfully in Q&A and review replies. Verdant Academy reserves the right to review or unpublish courses that fail quality standards.",
+        "Instructors commit to providing accurate, original educational materials and treating learners respectfully in Q&A and review replies. CoreCraft reserves the right to review or unpublish courses that fail quality standards.",
       ],
     },
     {
@@ -108,7 +108,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
 
 export const REFUND_POLICY: LegalDocument = {
   title: "Refund Policy",
-  subtitle: "Clear, fair refund expectations for course enrollments on Verdant Academy.",
+  subtitle: "Clear, fair refund expectations for course enrollments on CoreCraft.",
   lastUpdated: "November 1, 2026",
   disclaimer:
     "Placeholder Legal Notice: This Refund Policy is sample placeholder copy for frontend demonstration and should be finalized by legal and finance teams before accepting live payments.",
@@ -148,7 +148,7 @@ export const REFUND_POLICY: LegalDocument = {
       id: "free-previews",
       title: "4. Encouraging Free Previews First",
       paragraphs: [
-        "Every course on Verdant Academy includes free preview lessons and a complete curriculum breakdown so you can evaluate teaching style, pacing, and prerequisites before purchasing.",
+        "Every course on CoreCraft includes free preview lessons and a complete curriculum breakdown so you can evaluate teaching style, pacing, and prerequisites before purchasing.",
       ],
     },
   ],

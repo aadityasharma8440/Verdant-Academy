@@ -272,7 +272,7 @@ async function sendNotification({
           title: cleanTitle,
           message: cleanMessage,
           actionUrl: resolvedActionUrl,
-          actionText: actionText || "View in Verdant Academy",
+          actionText: actionText || "View in CoreCraft",
         });
       } else if (!targetEmail) {
         logger.info(`[NOTIFICATION] Recipient ${recipientId} has no resolved email address; email skipped.`);

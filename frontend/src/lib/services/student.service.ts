@@ -83,7 +83,7 @@ export function getEnrolledCourseObjects(
           ],
           thumbnail: progress.courseThumbnail || "/courses/modern-nextjs-fullstack-architecture.svg",
           instructorId: "inst-1",
-          instructorName: progress.instructorName || "Verdant Instructor",
+          instructorName: progress.instructorName || "CoreCraft Instructor",
           instructorSlug: "instructor",
           instructorImage: "/instructors/elena-vance.svg",
           instructorTitle: "Senior Instructor",

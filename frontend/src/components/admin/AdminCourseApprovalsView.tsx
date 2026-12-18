@@ -378,7 +378,7 @@ export function AdminCourseApprovalsView() {
           <DialogHeader>
             <DialogTitle>Reject Course Submission</DialogTitle>
             <DialogDescription>
-              Provide clear editorial feedback explaining why this submission does not meet Verdant catalog standards.
+              Provide clear editorial feedback explaining why this submission does not meet CoreCraft catalog standards.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">

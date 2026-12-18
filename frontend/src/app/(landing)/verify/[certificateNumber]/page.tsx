@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { CertificateVerifyResult } from "@/components/common/CertificateVerifyClient";
 
 export const metadata: Metadata = {
-  title: "Certificate Verification | Verdant Academy",
-  description: "Official public credential verification for Verdant Academy.",
+  title: "Certificate Verification | CoreCraft",
+  description: "Official public credential verification for CoreCraft.",
 };
 
 interface PageProps {

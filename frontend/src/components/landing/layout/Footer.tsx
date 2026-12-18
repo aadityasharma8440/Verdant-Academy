@@ -20,7 +20,7 @@ export function Footer() {
                 href={SITE_CONFIG.url}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Verdant Academy Website"
+                aria-label="CoreCraft Website"
                 className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E5E7EB] bg-white text-[#6B7280] transition-colors hover:border-[#D5E1D7] hover:bg-[#EEF3EE] hover:text-[#3B5941]"
               >
                 <Globe className="h-4 w-4" />
@@ -29,14 +29,14 @@ export function Footer() {
                 href="https://linkedin.com"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Verdant Academy LinkedIn"
+                aria-label="CoreCraft LinkedIn"
                 className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E5E7EB] bg-white text-[#6B7280] transition-colors hover:border-[#D5E1D7] hover:bg-[#EEF3EE] hover:text-[#3B5941]"
               >
                 <Share2 className="h-4 w-4" />
               </a>
               <Link
                 href="/contact"
-                aria-label="Contact Verdant Academy"
+                aria-label="Contact CoreCraft"
                 className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E5E7EB] bg-white text-[#6B7280] transition-colors hover:border-[#D5E1D7] hover:bg-[#EEF3EE] hover:text-[#3B5941]"
               >
                 <MessageSquare className="h-4 w-4" />

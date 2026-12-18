@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminStudentDetailView } from "@/components/admin/AdminStudentDetailView";
 
 export const metadata: Metadata = {
-  title: "Student Details & Edit | Admin | Verdant Academy",
+  title: "Student Details & Edit | Admin | CoreCraft",
   description: "View complete student details, enrollment validity, and edit learner profile.",
 };
 

@@ -15,36 +15,20 @@ export function BrandLogo({ className, showText = true }: BrandLogoProps) {
         className
       )}
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#6B8F71] text-white shadow-xs">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M5 19C5 12.5 9.5 6 19 5C18 14.5 11.5 19 5 19Z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M5 19C8.5 15.5 12 12.5 15 10"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#D5E1D7] bg-[#EEF3EE] shadow-xs">
+        <img
+          src="/images/corecraft-logo.jpg"
+          alt="CoreCraft"
+          className="h-full w-full object-cover"
+        />
       </span>
       {showText && (
         <span className="flex flex-col leading-none">
           <span className="text-base font-semibold tracking-tight text-[#1F2937]">
-            Verdant
+            CoreCraft
           </span>
-          <span className="text-[11px] font-medium tracking-wider text-[#6B8F71] uppercase">
-            Academy
+          <span className="text-[10px] font-medium tracking-wider text-[#6B8F71] uppercase">
+            Learning
           </span>
         </span>
       )}

@@ -14,9 +14,9 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: "faq-1",
     category: "General",
-    question: "What is Verdant Academy and how does it work?",
+    question: "What is CoreCraft and how does it work?",
     answer:
-      "Verdant Academy is an online learning platform offering structured, practitioner-led courses across technology, design, data science, business, and creative craft. Browse any course freely as a guest, preview selected lessons, and learn at your own pace with lifetime access once enrolled.",
+      "CoreCraft is an online learning platform offering structured, practitioner-led courses across technology, design, data science, business, and creative craft. Browse any course freely as a guest, preview selected lessons, and learn at your own pace with lifetime access once enrolled.",
   },
   {
     id: "faq-2",
@@ -30,7 +30,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     category: "Courses",
     question: "Are courses self-paced or cohort-based?",
     answer:
-      "All courses on Verdant Academy are 100% self-paced with on-demand video lessons, downloadable project files, and structured checklists so you can learn on your own schedule.",
+      "All courses on CoreCraft are 100% self-paced with on-demand video lessons, downloadable project files, and structured checklists so you can learn on your own schedule.",
   },
   {
     id: "faq-4",

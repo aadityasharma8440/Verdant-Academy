@@ -4,9 +4,9 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { AdminLoginForm } from "@/components/auth/AdminLoginForm";
 
 export const metadata: Metadata = {
-  title: "Admin Login | Verdant Academy",
+  title: "Admin Login | CoreCraft",
   description:
-    "Restricted administrative sign in for Verdant Academy platform management.",
+    "Restricted administrative sign in for CoreCraft platform management.",
   robots: {
     index: false,
     follow: false,

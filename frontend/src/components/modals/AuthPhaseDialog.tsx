@@ -45,7 +45,7 @@ const MODE_CONTENT: Record<
   },
   instructor: {
     badge: "Phase 3 Preview · Teach With Us",
-    title: "Become an Instructor on Verdant",
+    title: "Become an Instructor on CoreCraft",
     description:
       "The dedicated Instructor Application form (`/become-instructor`) arrives in Phase 3, followed by the Instructor Studio in Phase 5. Want to inquire early? Reach out through our Contact page.",
     icon: <GraduationCap className="h-5 w-5 text-[#6B8F71]" />,

@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: course.title,
     description: course.subtitle,
     openGraph: {
-      title: `${course.title} | Verdant Academy`,
+      title: `${course.title} | CoreCraft`,
       description: course.subtitle,
       type: "article",
     },

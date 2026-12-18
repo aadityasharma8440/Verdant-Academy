@@ -6,11 +6,11 @@ import { LoginForm } from "@/components/auth/LoginForm";
 export const metadata: Metadata = {
   title: "Login",
   description:
-    "Sign in to Verdant Academy to access your courses, progress, and learning dashboard.",
+    "Sign in to CoreCraft to access your courses, progress, and learning dashboard.",
   openGraph: {
-    title: "Login | Verdant Academy",
+    title: "Login | CoreCraft",
     description:
-      "Sign in to Verdant Academy to access your courses and workspace.",
+      "Sign in to CoreCraft to access your courses and workspace.",
     type: "website",
   },
 };
@@ -20,7 +20,7 @@ export default function LoginPage() {
     <AuthShell
       badge="Welcome Back"
       heading="Continue Your Learning Journey."
-      description="Sign in to your Verdant Academy account to access your courses, teaching portal, or administration."
+      description="Sign in to your CoreCraft account to access your courses, teaching portal, or administration."
     >
       <Suspense fallback={null}>
         <LoginForm />

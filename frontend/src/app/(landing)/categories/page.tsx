@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Learning Categories",
   description:
-    "Explore all 10 specialized learning disciplines on Verdant Academy—from Web Development and Data Science to UI/UX Design and Business.",
+    "Explore all 10 specialized learning disciplines on CoreCraft—from Web Development and Data Science to UI/UX Design and Business.",
   openGraph: {
-    title: "Learning Categories | Verdant Academy",
+    title: "Learning Categories | CoreCraft",
     description:
       "Browse structured tracks across software engineering, product design, analytics, marketing, and leadership.",
     type: "website",

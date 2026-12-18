@@ -1,5 +1,5 @@
 /**
- * Central animation variants and motion configuration for Verdant Academy.
+ * Central animation variants and motion configuration for CoreCraft.
  * Strictly adheres to the Natural Neutral + Sage Green design system.
  * Designed for subtle, performant, and professional UI transitions.
  */

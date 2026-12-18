@@ -5,11 +5,11 @@ import { BecomeInstructorForm } from "@/components/auth/BecomeInstructorForm";
 export const metadata: Metadata = {
   title: "Become an Instructor",
   description:
-    "Apply to teach practical, structured courses on Verdant Academy.",
+    "Apply to teach practical, structured courses on CoreCraft.",
   openGraph: {
-    title: "Become an Instructor | Verdant Academy",
+    title: "Become an Instructor | CoreCraft",
     description:
-      "Share your industry craft and teach learners worldwide on Verdant Academy.",
+      "Share your industry craft and teach learners worldwide on CoreCraft.",
     type: "website",
   },
 };
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function BecomeInstructorPage() {
   return (
     <AuthShell
-      badge="Teach on Verdant"
+      badge="Teach on CoreCraft"
       heading="Share Your Craft With Motivated Learners."
       description="Join 100+ experienced practitioners authoring calm, structured courses with high production standards."
       highlights={[

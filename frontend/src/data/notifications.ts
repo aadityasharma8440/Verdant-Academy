@@ -6,7 +6,7 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     type: "Course Update",
     title: "New lesson added to Next.js App Router",
     message:
-      "Verdant Academy published a downloadable checklist in Module 3: Auditing Bundle Size.",
+      "CoreCraft published a downloadable checklist in Module 3: Auditing Bundle Size.",
     date: "2 hours ago",
     isRead: false,
     href: "/student/learning/crs-1",

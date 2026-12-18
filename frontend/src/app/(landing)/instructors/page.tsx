@@ -9,11 +9,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Expert Instructors",
   description:
-    "Meet the industry practitioners, engineers, designers, and educators teaching on Verdant Academy.",
+    "Meet the industry practitioners, engineers, designers, and educators teaching on CoreCraft.",
   openGraph: {
-    title: "Expert Instructors | Verdant Academy",
+    title: "Expert Instructors | CoreCraft",
     description:
-      "Meet the industry practitioners, engineers, designers, and educators teaching on Verdant Academy.",
+      "Meet the industry practitioners, engineers, designers, and educators teaching on CoreCraft.",
     type: "website",
   },
 };
@@ -35,7 +35,7 @@ export default async function InstructorsPage() {
             Meet Our Instructors
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6B7280] sm:text-base">
-            Every course on Verdant Academy is authored by an active practitioner with deep real-world experience.
+            Every course on CoreCraft is authored by an active practitioner with deep real-world experience.
           </p>
         </div>
       </div>

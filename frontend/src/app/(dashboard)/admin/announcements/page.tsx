@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminAnnouncementsView } from "@/components/admin/AdminAnnouncementsView";
 
 export const metadata: Metadata = {
-  title: "Announcements | Admin | Verdant Learning",
+  title: "Announcements | Admin | CoreCraft",
   description: "Publish platform notices and broadcast maintenance bulletins to students and instructors.",
 };
 

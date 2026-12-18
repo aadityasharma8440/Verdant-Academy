@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminPayoutsView } from "@/components/admin/AdminPayoutsView";
 
 export const metadata: Metadata = {
-  title: "Instructor Payouts | Admin | Verdant Learning",
+  title: "Instructor Payouts | Admin | CoreCraft",
   description: "Approve and manage instructor withdrawals and fund transfers.",
 };
 

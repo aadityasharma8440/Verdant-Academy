@@ -422,7 +422,7 @@ export function Navbar() {
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search Verdant Academy</DialogTitle>
+            <DialogTitle>Search CoreCraft</DialogTitle>
             <DialogDescription>
               Find courses, learning categories, or expert instructors.
             </DialogDescription>

@@ -1,7 +1,7 @@
 const env = require("../config/env.config");
 
 /**
- * Verdant Academy - Certificate PDF Generator
+ * CoreCraft - Certificate PDF Generator
  * Pure Node.js Standards-compliant PDF-1.4 Generator
  * Produces a printable, landscape-oriented Certificate of Completion
  */
@@ -59,7 +59,7 @@ BT
 /F1 16 Tf
 0.09 0.40 0.27 rg
 296 525 Td
-(VERDANT ACADEMY) Tj
+(CoreCraft) Tj
 ET
 
 BT

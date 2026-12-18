@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminUsersView } from "@/components/admin/AdminUsersView";
 
 export const metadata: Metadata = {
-  title: "User Management | Admin | Verdant Learning",
+  title: "User Management | Admin | CoreCraft",
   description: "Browse, filter, edit, suspend, and moderate platform users.",
 };
 

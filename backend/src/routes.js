@@ -42,14 +42,14 @@ router.get("/health", (req, res) => {
     timestamp: new Date().toISOString(),
     environment: env.NODE_ENV,
     version: "1.0.0",
-    service: "Verdant Academy REST API",
+    service: "CoreCraft REST API",
     database: isDatabaseConnected() ? "connected" : "disconnected",
   };
 
   return ApiResponse.success(
     res,
     200,
-    "Verdant Academy API is operational",
+    "CoreCraft API is operational",
     healthData
   );
 });

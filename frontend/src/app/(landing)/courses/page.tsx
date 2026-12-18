@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "Discover expert-led courses across web development, programming, UI/UX design, data science, marketing, and business.",
   openGraph: {
-    title: "Explore Our Courses | Verdant Academy",
+    title: "Explore Our Courses | CoreCraft",
     description:
       "Discover courses designed to help you learn, grow, and achieve your goals.",
     type: "website",

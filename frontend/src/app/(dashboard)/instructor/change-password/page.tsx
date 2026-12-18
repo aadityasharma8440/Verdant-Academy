@@ -73,7 +73,7 @@ export default function InstructorChangePasswordPage() {
             Set Your Permanent Password
           </h1>
           <p className="mt-1 text-sm text-[#6B7280]">
-            Welcome to Verdant Academy, {user?.name || "Instructor"}. Your instructor account was created with a temporary password. Please set a private, secure password before accessing your dashboard.
+            Welcome to CoreCraft, {user?.name || "Instructor"}. Your instructor account was created with a temporary password. Please set a private, secure password before accessing your dashboard.
           </p>
         </div>
 

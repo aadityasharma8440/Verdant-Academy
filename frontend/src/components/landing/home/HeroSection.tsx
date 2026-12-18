@@ -175,7 +175,7 @@ export function HeroSection() {
               >
                 <Image
                   src="/images/hero-education-bg.jpg"
-                  alt="Verdant Academy online learning study desk and modern education workspace"
+                  alt="CoreCraft online learning study desk and modern education workspace"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 500px"

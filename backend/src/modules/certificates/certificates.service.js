@@ -100,7 +100,7 @@ async function generateCertificate(studentId, courseId) {
   }
 
   const certificateNumber = generateUniqueCertNumber();
-  const instructorName = course.instructor?.name || "Verdant Faculty";
+  const instructorName = course.instructor?.name || "CoreCraft Faculty";
 
   const certificate = new Certificate({
     certificateNumber,
@@ -188,7 +188,7 @@ async function getCertificatePdf(certId, currentUser) {
 
   return {
     buffer: pdfBuffer,
-    filename: `Verdant_Certificate_${cert.certificateNumber}.pdf`,
+    filename: `CoreCraft_Certificate_${cert.certificateNumber}.pdf`,
   };
 }
 
@@ -300,7 +300,7 @@ async function getEligibleCoursesForCertificates(studentId) {
     results.push({
       courseId,
       courseTitle: enr.course.title,
-      instructorName: enr.course.instructor?.name || "Verdant Faculty",
+      instructorName: enr.course.instructor?.name || "CoreCraft Faculty",
       isCourseCompleted,
       progressPercent: isCourseCompleted ? 100 : progressPercent,
       completedAt: enr.completedAt || enr.updatedAt,

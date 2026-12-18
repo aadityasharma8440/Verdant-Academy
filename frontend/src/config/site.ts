@@ -1,13 +1,13 @@
 export const SITE_CONFIG = {
-  name: "Verdant Academy",
-  shortName: "Verdant",
+  name: "CoreCraft",
+  shortName: "CoreCraft",
   copyrightYear: 2026,
   tagline: "Learn New Skills. Build Your Future.",
   description:
     "Explore expert-led courses in web development, programming, UI/UX design, data science, and business. Develop practical skills at your own pace.",
-  url: "https://verdantacademy.example",
+  url: "https://corecraft.example",
   contact: {
-    email: "support@verdantacademy.example",
+    email: "support@corecraft.example",
     phone: "+1 (415) 555-0194",
     hours: "Monday – Friday, 9:00 AM – 5:30 PM PT",
     addressLine1: "420 Evergreen Commons, Suite 300",

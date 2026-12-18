@@ -194,7 +194,7 @@ export function LoginForm() {
             Assigned Workspace: {user.role.toUpperCase()}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-[#374151]">
-            You are signed in with assigned {user.role} permissions. Role switching is disabled in accordance with Verdant Academy role-based access control.
+            You are signed in with assigned {user.role} permissions. Role switching is disabled in accordance with CoreCraft role-based access control.
           </p>
         </div>
 
@@ -337,7 +337,7 @@ export function LoginForm() {
           Account Portal
         </p>
         <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1F2937]">
-          Sign In to Verdant Academy
+          Sign In to CoreCraft
         </h2>
         <p className="mt-1 text-sm text-[#6B7280]">
           Choose your account type below to access your learning or teaching workspace.

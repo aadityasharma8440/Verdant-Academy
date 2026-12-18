@@ -14,7 +14,7 @@ interface AuthShellProps {
 }
 
 export function AuthShell({
-  badge = "Verdant Academy",
+  badge = "CoreCraft",
   heading,
   description,
   highlights = [
@@ -59,7 +59,7 @@ export function AuthShell({
             <div className="hidden overflow-hidden rounded-[16px] border border-[#E5E7EB] bg-white p-3 shadow-xs lg:block">
               <Image
                 src="/images/auth/auth-welcome.svg"
-                alt="Verdant Academy learning workspace"
+                alt="CoreCraft learning workspace"
                 width={520}
                 height={400}
                 priority

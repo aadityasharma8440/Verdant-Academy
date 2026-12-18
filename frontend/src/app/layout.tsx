@@ -4,13 +4,13 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Verdant Academy — Online Courses & Practical Skill Building",
-    template: "%s | Verdant Academy",
+    default: "CoreCraft — Online Courses & Practical Skill Building",
+    template: "%s | CoreCraft",
   },
   description:
     "Explore expert-led courses in web development, programming, UI/UX design, data science, and business. Develop practical skills at your own pace.",
   openGraph: {
-    title: "Verdant Academy — Online Courses & Practical Skill Building",
+    title: "CoreCraft — Online Courses & Practical Skill Building",
     description:
       "Explore expert-led courses, develop practical skills, and take the next step in your professional journey.",
     type: "website",

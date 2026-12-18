@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description: PRIVACY_POLICY.subtitle,
   openGraph: {
-    title: "Privacy Policy | Verdant Academy",
+    title: "Privacy Policy | CoreCraft",
     description: PRIVACY_POLICY.subtitle,
     type: "website",
   },

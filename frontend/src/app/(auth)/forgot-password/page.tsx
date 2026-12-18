@@ -5,7 +5,7 @@ import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 export const metadata: Metadata = {
   title: "Forgot Password",
   description:
-    "Request password recovery instructions for your Verdant Academy account.",
+    "Request password recovery instructions for your CoreCraft account.",
 };
 
 export default function ForgotPasswordPage() {

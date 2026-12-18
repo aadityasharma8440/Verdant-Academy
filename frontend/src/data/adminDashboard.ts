@@ -333,7 +333,7 @@ export const INITIAL_ADMIN_COURSES: AdminCourse[] = [
     sectionsCount: 2,
     lessonsCount: 10,
     submittedDate: "2026-03-05",
-    reviewFeedback: "Content does not meet Verdant platform quality standards regarding financial claims and code safety audits.",
+    reviewFeedback: "Content does not meet CoreCraft platform quality standards regarding financial claims and code safety audits.",
   },
 ];
 
@@ -488,7 +488,7 @@ export const INITIAL_ADMIN_BANNERS: AdminBanner[] = [
   },
   {
     id: "bnr-2",
-    title: "Become a Verdant Instructor Today",
+    title: "Become a CoreCraft Instructor Today",
     description: "Share your professional expertise with thousands of ambitious learners worldwide while building recurring royalties.",
     image: "/courses/ui-ux-design-systems-figma.svg",
     buttonText: "Apply to Teach",
@@ -520,7 +520,7 @@ export const INITIAL_ADMIN_ANNOUNCEMENTS: AdminAnnouncement[] = [
   {
     id: "anc-2",
     title: "Platform Scheduled Maintenance Window: April 2, 02:00 UTC",
-    description: "Verdant will undergo a brief 15-minute maintenance window for edge routing optimization. Student dashboards will remain in read-only mode during this time.",
+    description: "CoreCraft will undergo a brief 15-minute maintenance window for edge routing optimization. Student dashboards will remain in read-only mode during this time.",
     targetAudience: "All Users",
     publishDate: "2026-03-28",
     status: "Published",
@@ -544,9 +544,9 @@ export const INITIAL_ADMIN_ANNOUNCEMENTS: AdminAnnouncement[] = [
 ];
 
 export const DEFAULT_ADMIN_SETTINGS: AdminPlatformSettings = {
-  platformName: "Verdant Learning",
+  platformName: "CoreCraft",
   tagline: "Natural, grounded online education platform for modern technical craft",
-  supportEmail: "support@verdantlearning.com",
+  supportEmail: "support@corecraft.com",
   contactPhone: "+1 (555) 392-8812",
   address: "742 Evergreen Boulevard, Suite 400, San Francisco, CA 94107",
   currency: "INR (₹)",

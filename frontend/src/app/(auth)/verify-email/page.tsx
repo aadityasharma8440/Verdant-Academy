@@ -8,7 +8,7 @@ import { VerifyEmailCard } from "@/components/auth/VerifyEmailCard";
 export const metadata: Metadata = {
   title: "Verify Email",
   description:
-    "Verify your email address for your Verdant Academy account.",
+    "Verify your email address for your CoreCraft account.",
 };
 
 export default function VerifyEmailPage() {

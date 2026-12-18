@@ -119,7 +119,7 @@ export function normalizeBackendCourse(raw: Record<string, unknown>): Course {
         : "/courses/modern-nextjs-fullstack-architecture.svg"
     ),
     instructorId: String(inst.id || inst._id || raw.instructor || ""),
-    instructorName: String(inst.name || "Verdant Instructor"),
+    instructorName: String(inst.name || "CoreCraft Instructor"),
     instructorSlug: String(
       inst.slug || slugify(String(inst.name || "instructor"))
     ),

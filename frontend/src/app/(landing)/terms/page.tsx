@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Terms & Conditions",
   description: TERMS_AND_CONDITIONS.subtitle,
   openGraph: {
-    title: "Terms & Conditions | Verdant Academy",
+    title: "Terms & Conditions | CoreCraft",
     description: TERMS_AND_CONDITIONS.subtitle,
     type: "website",
   },

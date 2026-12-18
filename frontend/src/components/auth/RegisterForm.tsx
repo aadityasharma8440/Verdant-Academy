@@ -117,7 +117,7 @@ export function RegisterForm() {
             Account Created! Verify Your Email
           </h2>
           <p className="text-sm leading-relaxed text-[#6B7280]">
-            Welcome to Verdant Academy! We have sent a verification link to{" "}
+            Welcome to CoreCraft! We have sent a verification link to{" "}
             <strong className="text-[#1F2937]">{registeredEmail}</strong>. Please
             check your inbox and click the link to confirm your email address.
           </p>

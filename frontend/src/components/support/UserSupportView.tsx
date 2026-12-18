@@ -362,7 +362,7 @@ export function UserSupportView({ roleLabel }: UserSupportViewProps) {
           <DialogHeader>
             <DialogTitle>New Support Ticket</DialogTitle>
             <DialogDescription>
-              Submit an issue or inquiry to the Verdant Academy support team.
+              Submit an issue or inquiry to the CoreCraft support team.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreateTicket} className="space-y-4">
@@ -437,7 +437,7 @@ export function UserSupportView({ roleLabel }: UserSupportViewProps) {
                   </div>
                 )}
                 <p className="text-[11px] text-[#6B7280]">
-                  This issue will be routed directly to the course instructor and the Verdant Academy admin team.
+                  This issue will be routed directly to the course instructor and the CoreCraft admin team.
                 </p>
               </div>
             )}

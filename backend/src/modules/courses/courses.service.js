@@ -998,7 +998,7 @@ async function getPublicInstructors() {
     const slug = slugify(name) || String(u._id);
     const bioText =
       (u.bio && String(u.bio).trim()) ||
-      "Practitioner and mentor at Verdant Academy sharing practical, project-driven skills.";
+      "Practitioner and mentor at CoreCraft sharing practical, project-driven skills.";
 
     return {
       id: String(u._id),
@@ -1012,10 +1012,10 @@ async function getPublicInstructors() {
           ? String(u.avatar).trim()
           : "/instructors/claire-dubois.svg",
       coverPattern: "grid",
-      specialty: u.professionalTitle || u.headline || "Verdant Academy Faculty",
+      specialty: u.professionalTitle || u.headline || "CoreCraft Faculty",
       skills: Array.isArray(u.skills) && u.skills.length > 0 ? u.skills : ["Mentorship", "Curriculum Design"],
       experienceYears: 5,
-      experienceSummary: u.headline || "Verified Verdant Academy Instructor",
+      experienceSummary: u.headline || "Verified CoreCraft Instructor",
       rating: stats?.avgRating ? Math.round(stats.avgRating * 10) / 10 : 4.8,
       reviewCount: 0,
       studentsCount: stats?.studentsCount || 0,

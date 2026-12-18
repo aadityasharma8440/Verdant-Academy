@@ -18,11 +18,11 @@ import { FAQ_ITEMS } from "@/data/faq";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Reach out to Verdant Academy support, browse office contact details, or explore common questions.",
+    "Reach out to CoreCraft support, browse office contact details, or explore common questions.",
   openGraph: {
-    title: "Contact Us | Verdant Academy",
+    title: "Contact Us | CoreCraft",
     description:
-      "Reach out to Verdant Academy support, browse office contact details, or explore common questions.",
+      "Reach out to CoreCraft support, browse office contact details, or explore common questions.",
     type: "website",
   },
 };
@@ -67,10 +67,10 @@ export default function ContactPage() {
                         General &amp; learner support:
                       </p>
                       <a
-                        href="mailto:support@verdantacademy.example"
+                        href="mailto:support@corecraft.example"
                         className="text-sm font-medium text-[#6B8F71] hover:underline"
                       >
-                        support@verdantacademy.example
+                        support@corecraft.example
                       </a>
                     </div>
                   </div>

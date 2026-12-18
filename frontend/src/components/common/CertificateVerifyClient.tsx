@@ -42,7 +42,7 @@ export function CertificateVerifyLookup() {
               Verify a Certificate
             </h1>
             <p className="text-sm text-[#6B7280]">
-              Enter a Verdant Academy Credential ID to confirm its authenticity.
+              Enter a CoreCraft Credential ID to confirm its authenticity.
             </p>
           </div>
         </div>
@@ -157,7 +157,7 @@ export function CertificateVerifyResult({
             <div className="space-y-4 rounded-[12px] border border-[#D5E1D7] bg-[#F9FAF9] p-6">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#6B8F71]">
                 <Award className="h-4 w-4" />
-                Verdant Academy Certificate of Completion
+                CoreCraft Certificate of Completion
               </div>
               <div>
                 <p className="text-xs text-[#6B7280]">Awarded To</p>

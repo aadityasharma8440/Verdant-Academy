@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "Find clear answers on courses, payments, student and instructor accounts, certificates, and refunds.",
   openGraph: {
-    title: "Frequently Asked Questions | Verdant Academy",
+    title: "Frequently Asked Questions | CoreCraft",
     description:
       "Find clear answers on courses, payments, student and instructor accounts, certificates, and refunds.",
     type: "website",

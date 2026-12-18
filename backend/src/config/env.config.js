@@ -59,7 +59,7 @@ const env = Object.freeze({
   FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:3000",
   MONGODB_URI: resolveMongoUri(),
   ADMIN_NAME: process.env.ADMIN_NAME || "Platform Administrator",
-  ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@verdantacademy.com",
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@corecraft.com",
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
   SESSION_SECRET: process.env.SESSION_SECRET || "dev_secret_verdant_academy_session_2026_secure",
   SESSION_COOKIE_NAME: process.env.SESSION_COOKIE_NAME || "verdant_session",
@@ -72,8 +72,8 @@ const env = Object.freeze({
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || "",
   // Resend Email Integration
   RESEND_API_KEY: process.env.RESEND_API_KEY || "",
-  EMAIL_FROM: process.env.EMAIL_FROM || "Verdant Academy <onboarding@resend.dev>",
-  EMAIL_SUPPORT: process.env.EMAIL_SUPPORT || "support@verdantacademy.com",
+  EMAIL_FROM: process.env.EMAIL_FROM || "CoreCraft <onboarding@resend.dev>",
+  EMAIL_SUPPORT: process.env.EMAIL_SUPPORT || "support@corecraft.com",
   EMAIL_NOTIFICATION_ENABLED:
     process.env.EMAIL_NOTIFICATION_ENABLED !== undefined
       ? process.env.EMAIL_NOTIFICATION_ENABLED === "true" || process.env.EMAIL_NOTIFICATION_ENABLED === "1"

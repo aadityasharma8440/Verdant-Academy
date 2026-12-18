@@ -60,7 +60,7 @@ export function StudentCartView() {
           longDescription: [],
           thumbnail: "/courses/modern-nextjs-fullstack-architecture.svg",
           instructorId: "inst-1",
-          instructorName: "Verdant Instructor",
+          instructorName: "CoreCraft Instructor",
           instructorSlug: "instructor",
           instructorImage: "/instructors/elena-vance.svg",
           instructorTitle: "Senior Instructor",

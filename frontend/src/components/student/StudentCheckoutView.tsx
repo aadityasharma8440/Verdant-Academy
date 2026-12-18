@@ -74,7 +74,7 @@ export function StudentCheckoutView() {
           longDescription: [],
           thumbnail: "/courses/modern-nextjs-fullstack-architecture.svg",
           instructorId: "inst-1",
-          instructorName: "Verdant Instructor",
+          instructorName: "CoreCraft Instructor",
           instructorSlug: "instructor",
           instructorImage: "/instructors/elena-vance.svg",
           instructorTitle: "Senior Instructor",
@@ -443,7 +443,7 @@ export function StudentCheckoutView() {
             {paymentMethod === "Net Banking Demo" && (
               <div className="space-y-2 rounded-[10px] border border-[#E5E7EB] bg-[#F9FAF9] p-4 text-sm text-[#374151]">
                 <p className="font-medium text-[#1F2937]">
-                  Verdant Sandbox Bank Simulation
+                  CoreCraft Sandbox Bank Simulation
                 </p>
                 <p className="text-xs text-[#6B7280]">
                   Clicking Complete Demo Purchase will immediately simulate authorization and unlock your courses.

@@ -49,7 +49,7 @@ export function ContactForm() {
       <div>
         <h2 className="text-xl font-bold text-[#1F2937]">Send Us a Message</h2>
         <p className="mt-1 text-sm text-[#6B7280]">
-          Have a question about a course, team access, or teaching on Verdant? Fill out the form below.
+          Have a question about a course, team access, or teaching on CoreCraft? Fill out the form below.
         </p>
       </div>
 

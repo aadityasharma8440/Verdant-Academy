@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Refund Policy",
   description: REFUND_POLICY.subtitle,
   openGraph: {
-    title: "Refund Policy | Verdant Academy",
+    title: "Refund Policy | CoreCraft",
     description: REFUND_POLICY.subtitle,
     type: "website",
   },

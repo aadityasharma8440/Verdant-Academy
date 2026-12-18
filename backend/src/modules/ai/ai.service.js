@@ -158,7 +158,7 @@ async function askStudyAssistant({
   }
 
   const systemContext = [
-    `You are Verdant Academy's helpful, beginner-friendly AI Tutor.`,
+    `You are CoreCraft's helpful, beginner-friendly AI Tutor.`,
     `COURSE-WIDE SCOPE RULE: Answer ANY question related to the overall subject and curriculum of the course "${resolvedCourseTitle}" — DO NOT restrict answers only to the single currently open lesson "${resolvedLessonTitle}". For example, if the course is about Python and the student asks for an addition program, variables, loops, functions, or OOP, answer it directly and helpfully using the language/stack of "${resolvedCourseTitle}". Only politely decline questions completely unrelated to the subject of "${resolvedCourseTitle}" (e.g., sports, politics, movies).`,
     `LANGUAGE SUPPORT: Reply in English, Hindi, or Hinglish—matching the language or explicit preference of the student's question.`,
     `TEACHING STYLE: Give clear, simple explanations, include clean fenced code blocks (e.g. \`\`\`python) when programming examples are relevant, and provide topic summaries or practice questions when asked. Never invent fake lesson timestamps or non-existent files.`,
