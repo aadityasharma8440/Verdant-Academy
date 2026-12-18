@@ -12,6 +12,7 @@ import {
   changePasswordApi,
   clearClientSessionCookie,
   getMeApi,
+  googleLoginApi,
   loginApi,
   logoutApi,
   provisionAccountByAdmin,
@@ -45,6 +46,10 @@ interface AuthContextValue {
     role?: UserRole;
     rememberMe?: boolean;
   }) => Promise<DemoUser | null>;
+  loginWithGoogle: (options: {
+    credential: string;
+    role?: UserRole;
+  }) => Promise<DemoUser>;
   verifyOtpWithEmail: (options: {
     email: string;
     otp: string;
@@ -189,6 +194,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (err: unknown) {
         const msg =
           err instanceof Error ? err.message : "Authentication failed.";
+        toast.error(msg);
+        throw err;
+      }
+    },
+    [setCurrency]
+  );
+
+  const loginWithGoogle = useCallback(
+    async (options: { credential: string; role?: UserRole }) => {
+      try {
+        const result = await googleLoginApi({
+          credential: options.credential,
+          expectedRole: options.role,
+        });
+
+        const authUser = result.user;
+        authUser.rememberMe = true;
+        setUser(authUser);
+        setClientSessionCookie(authUser);
+        setPendingVerificationEmail(null);
+        const savedCountry = authUser.country?.trim().toUpperCase();
+        if (savedCountry) {
+          setCurrency(savedCountry === "IN" ? "INR" : "USD");
+        }
+        toast.success(`Signed in with Google as ${authUser.name}`);
+        return authUser;
+      } catch (err: unknown) {
+        const msg =
+          err instanceof Error ? err.message : "Google sign-in failed.";
         toast.error(msg);
         throw err;
       }
@@ -421,6 +455,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         pendingVerificationEmail,
         instructorApplications,
         loginWithCredentials,
+        loginWithGoogle,
         verifyOtpWithEmail,
         loginDemo,
         registerDemo,

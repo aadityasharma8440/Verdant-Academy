@@ -37,6 +37,13 @@ router.post(
   asyncHandler(authController.login)
 );
 
+// Google OAuth Sign-In (Student / Existing Account)
+router.post(
+  "/google",
+  authRateLimiter,
+  asyncHandler(authController.googleLogin)
+);
+
 // Account Logout (Invalidates session token on server and clears cookie)
 router.post("/logout", asyncHandler(authController.logout));
 

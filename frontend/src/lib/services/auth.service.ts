@@ -162,6 +162,36 @@ export async function loginApi(options: {
   return { user, mustChangePassword, requiresEmailVerification };
 }
 
+export async function googleLoginApi(options: {
+  credential: string;
+  expectedRole?: UserRole;
+}): Promise<{
+  user: DemoUser;
+  mustChangePassword: boolean;
+}> {
+  const res = await fetch("/api/v1/auth/google", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({
+      credential: options.credential,
+      expectedRole: options.expectedRole,
+    }),
+  });
+
+  const data = await parseApiResponse<{
+    user: Record<string, unknown>;
+    mustChangePassword: boolean;
+  }>(res);
+
+  const user = normalizeBackendUser(data.user || {});
+  const mustChangePassword = Boolean(data.mustChangePassword ?? user.mustChangePassword);
+  user.mustChangePassword = mustChangePassword;
+
+  setClientSessionCookie(user);
+  return { user, mustChangePassword };
+}
+
 export async function verifyOtpApi(options: {
   email: string;
   otp: string;

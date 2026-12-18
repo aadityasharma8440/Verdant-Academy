@@ -215,6 +215,122 @@ async function login({
 }
 
 /**
+ * Sign in or register a Student using a Google ID Token (Google Identity Services)
+ */
+async function loginWithGoogle({ credential, expectedRole, ipAddress = "", userAgent = "" }) {
+  if (!credential || typeof credential !== "string") {
+    throw ApiError.badRequest("Google credential token is required.");
+  }
+
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw ApiError.badRequest(
+      "Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID in backend environment variables."
+    );
+  }
+
+  let tokenInfo;
+  try {
+    const res = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    if (!res.ok) {
+      throw new Error(`Google token verification failed (${res.status})`);
+    }
+    tokenInfo = await res.json();
+  } catch (err) {
+    throw ApiError.unauthorized(err.message || "Invalid Google sign-in token.");
+  }
+
+  if (tokenInfo.aud !== env.GOOGLE_CLIENT_ID) {
+    throw ApiError.unauthorized("Google token audience mismatch.");
+  }
+
+  const emailVerified =
+    tokenInfo.email_verified === true || tokenInfo.email_verified === "true";
+  if (!tokenInfo.email || !emailVerified) {
+    throw ApiError.unauthorized("Your Google account email is not verified.");
+  }
+
+  if (tokenInfo.exp && Number(tokenInfo.exp) * 1000 <= Date.now()) {
+    throw ApiError.unauthorized("Google sign-in token has expired. Please try again.");
+  }
+
+  const normalizedEmail = String(tokenInfo.email).trim().toLowerCase();
+  let user = await User.findOne({ email: normalizedEmail });
+
+  if (user) {
+    if (user.status === ACCOUNT_STATUS.SUSPENDED) {
+      throw ApiError.forbidden("Your account has been suspended. Please contact support.");
+    }
+    if (user.status === ACCOUNT_STATUS.DEACTIVATED) {
+      throw ApiError.forbidden("Your account has been deactivated. Please contact support.");
+    }
+    if (user.status !== ACCOUNT_STATUS.ACTIVE) {
+      throw ApiError.forbidden("Your account is not active.");
+    }
+
+    if (expectedRole && user.role !== expectedRole) {
+      if (expectedRole === USER_ROLES.ADMIN) {
+        throw ApiError.forbidden(
+          "Access denied. Only authorized administrators can access the admin portal."
+        );
+      }
+      throw ApiError.forbidden(
+        `This account is registered as a ${user.role}. Please select the ${user.role} sign-in tab.`
+      );
+    }
+
+    let updated = false;
+    if (!user.isEmailVerified) {
+      user.isEmailVerified = true;
+      user.emailVerifiedAt = new Date();
+      updated = true;
+    }
+    if (!user.avatar && tokenInfo.picture) {
+      user.avatar = String(tokenInfo.picture);
+      updated = true;
+    }
+    if (updated) {
+      await user.save();
+    }
+  } else {
+    if (expectedRole === USER_ROLES.ADMIN || expectedRole === USER_ROLES.INSTRUCTOR) {
+      throw ApiError.forbidden(
+        `No ${expectedRole} account found for ${normalizedEmail}. Please sign up as a Student or contact the administrator.`
+      );
+    }
+
+    const displayName =
+      String(tokenInfo.name || "").trim() || normalizedEmail.split("@")[0];
+
+    user = await User.create({
+      name: displayName.slice(0, 100),
+      email: normalizedEmail,
+      password: generateOpaqueToken(24),
+      role: USER_ROLES.STUDENT,
+      status: ACCOUNT_STATUS.ACTIVE,
+      isEmailVerified: true,
+      emailVerifiedAt: new Date(),
+      avatar: tokenInfo.picture ? String(tokenInfo.picture) : "",
+    });
+  }
+
+  const { rawSessionToken, expiresAt } = await createSession(
+    user._id,
+    ipAddress,
+    userAgent
+  );
+
+  return {
+    user,
+    sessionToken: rawSessionToken,
+    expiresAt,
+    mustChangePassword: Boolean(user.mustChangePassword),
+    requiresEmailVerification: false,
+  };
+}
+
+/**
  * Invalidate session on server-side
  */
 async function logout(sessionToken) {
@@ -618,6 +734,7 @@ async function updateProfile(userId, profileData = {}) {
 module.exports = {
   registerStudent,
   login,
+  loginWithGoogle,
   logout,
   getCurrentUser,
   updateProfile,

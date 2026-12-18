@@ -1,12 +1,29 @@
 const { Resend } = require("resend");
+const nodemailer = require("nodemailer");
 const env = require("../config/env.config");
 const logger = require("../utils/logger");
 
 /**
  * CoreCraft - Email Service
- * Powered by Resend with safe development and test simulation fallbacks.
+ * Supports Gmail SMTP (Nodemailer) and Resend, with safe development simulation fallbacks.
  * Never throws uncaught exceptions to ensure caller stability.
  */
+
+// Initialize Gmail SMTP transporter if GMAIL_USER & GMAIL_APP_PASSWORD are set
+let gmailTransporter = null;
+if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) {
+  try {
+    gmailTransporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: env.GMAIL_USER,
+        pass: env.GMAIL_APP_PASSWORD,
+      },
+    });
+  } catch (err) {
+    logger.warn(`[EMAIL] Failed to initialize Gmail SMTP transporter: ${err.message}`);
+  }
+}
 
 // Initialize Resend client if valid API key is available
 let resendClient = null;
@@ -22,11 +39,11 @@ if (env.RESEND_API_KEY && typeof env.RESEND_API_KEY === "string" && env.RESEND_A
 let lastDispatchedEmail = null;
 
 /**
- * Checks whether live Resend email sending is active
+ * Checks whether live email sending (Gmail SMTP or Resend) is active
  * @returns {boolean}
  */
 function isEmailConfigured() {
-  return Boolean(resendClient && env.EMAIL_NOTIFICATION_ENABLED !== false);
+  return Boolean((gmailTransporter || resendClient) && env.EMAIL_NOTIFICATION_ENABLED !== false);
 }
 
 /**
@@ -416,7 +433,51 @@ async function sendEmail({ to, subject, html, text = "", from = env.EMAIL_FROM }
     };
   }
 
-  // 2. Live Resend Dispatch
+  // 2. Live Gmail SMTP Dispatch (preferred when configured — delivers to any recipient)
+  if (gmailTransporter) {
+    try {
+      const gmailFrom = `CoreCraft <${env.GMAIL_USER}>`;
+      const info = await gmailTransporter.sendMail({
+        from: gmailFrom,
+        to: recipients.join(", "),
+        subject,
+        html,
+        text: text || undefined,
+      });
+
+      lastDispatchedEmail = {
+        to: recipients,
+        from: gmailFrom,
+        subject,
+        html,
+        text,
+        messageId: info.messageId,
+        simulated: false,
+        provider: "gmail",
+        timestamp: new Date(),
+      };
+
+      logger.info(
+        `[EMAIL] Dispatched via Gmail SMTP: "${subject}" to ${primaryRecipient} (ID: ${info.messageId})`
+      );
+
+      return {
+        success: true,
+        messageId: info.messageId,
+        simulated: false,
+      };
+    } catch (err) {
+      logger.error(`[EMAIL ERROR] Gmail SMTP dispatch failed for ${primaryRecipient}: ${err.message}`);
+      if (!resendClient) {
+        return {
+          success: false,
+          error: err.message || "Gmail SMTP dispatch failed.",
+        };
+      }
+    }
+  }
+
+  // 3. Live Resend Dispatch
   try {
     const response = await resendClient.emails.send({
       from,

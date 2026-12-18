@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/providers/AuthProvider";
 import { resendVerificationApi } from "@/lib/services/auth.service";
 import { loginSchema, type LoginFormValues } from "@/validations";
@@ -469,6 +470,8 @@ export function LoginForm() {
           )}
         </Button>
       </form>
+
+      <GoogleSignInButton role={activeRole} fromParam={fromParam} />
 
       {/* Role specific footer actions */}
       <div className="border-t border-[#E5E7EB] pt-4 text-center space-y-3">

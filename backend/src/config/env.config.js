@@ -70,8 +70,11 @@ const env = Object.freeze({
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || "",
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || "",
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || "",
-  // Resend Email Integration
+  // Resend & Gmail SMTP Email Integration
   RESEND_API_KEY: process.env.RESEND_API_KEY || "",
+  GMAIL_USER: process.env.GMAIL_USER || "",
+  GMAIL_APP_PASSWORD: process.env.GMAIL_APP_PASSWORD || "",
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
   EMAIL_FROM: process.env.EMAIL_FROM || "CoreCraft <onboarding@resend.dev>",
   EMAIL_SUPPORT: process.env.EMAIL_SUPPORT || "support@corecraft.com",
   EMAIL_NOTIFICATION_ENABLED:

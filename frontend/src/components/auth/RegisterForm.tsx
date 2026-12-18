@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { registerSchema, type RegisterFormValues } from "@/validations";
@@ -352,6 +353,8 @@ export function RegisterForm() {
           )}
         </Button>
       </form>
+
+      <GoogleSignInButton role="student" label="Sign up with Google" />
 
       <div className="border-t border-[#E5E7EB] pt-5 text-center text-sm text-[#6B7280] space-y-2">
         <p>

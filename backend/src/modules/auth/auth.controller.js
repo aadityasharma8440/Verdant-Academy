@@ -89,6 +89,31 @@ async function login(req, res) {
 }
 
 /**
+ * Log in or register via Google Identity Services ID token
+ * POST /api/v1/auth/google
+ */
+async function googleLogin(req, res) {
+  const { credential, expectedRole } = req.body || {};
+  const ipAddress = req.ip || req.socket.remoteAddress || "";
+  const userAgent = req.headers["user-agent"] || "";
+
+  const result = await authService.loginWithGoogle({
+    credential,
+    expectedRole,
+    ipAddress,
+    userAgent,
+  });
+
+  res.cookie(env.SESSION_COOKIE_NAME, result.sessionToken, getCookieOptions());
+
+  return ApiResponse.success(res, 200, "Signed in with Google successfully.", {
+    user: result.user,
+    mustChangePassword: result.mustChangePassword,
+    requiresEmailVerification: false,
+  });
+}
+
+/**
  * Log out and revoke session on server-side
  * POST /api/v1/auth/logout
  */
@@ -300,6 +325,7 @@ async function resendVerification(req, res) {
 module.exports = {
   register,
   login,
+  googleLogin,
   logout,
   getMe,
   updateProfile,
