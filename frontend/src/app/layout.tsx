@@ -3,17 +3,31 @@ import { AppProviders } from "@/providers/AppProviders";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://corecraftlearn.vercel.app"),
   title: {
     default: "CoreCraft — Online Courses & Practical Skill Building",
     template: "%s | CoreCraft",
   },
   description:
     "Explore expert-led courses in web development, programming, UI/UX design, data science, and business. Develop practical skills at your own pace.",
+  icons: {
+    icon: "/images/corecraft-logo.jpg",
+    apple: "/images/corecraft-logo.jpg",
+  },
   openGraph: {
     title: "CoreCraft — Online Courses & Practical Skill Building",
     description:
       "Explore expert-led courses, develop practical skills, and take the next step in your professional journey.",
+    siteName: "CoreCraft",
     type: "website",
+    images: [
+      {
+        url: "/images/corecraft-logo.jpg",
+        width: 800,
+        height: 800,
+        alt: "CoreCraft Learning Platform",
+      },
+    ],
   },
 };
 
