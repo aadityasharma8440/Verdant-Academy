@@ -17,7 +17,7 @@ export function TestimonialCard({
   return (
     <article
       className={cn(
-        "flex h-full flex-col justify-between rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(31,41,55,0.04)]",
+        "flex h-full flex-col justify-between rounded-[16px] border border-[#E5E7EB] bg-white/95 p-6 shadow-[0_8px_24px_-10px_rgba(31,41,55,0.08)] backdrop-blur-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#D5E1D7] hover:shadow-[0_20px_40px_-14px_rgba(47,72,53,0.14)]",
         className
       )}
     >

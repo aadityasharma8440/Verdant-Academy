@@ -34,6 +34,15 @@ function mapClassroomToCourse(data: ClassroomData): Course {
       durationMinutes: item.durationMinutes || 10,
       isFreePreview: false,
       description: item.description || "",
+      videoUrl: item.videoUrl || undefined,
+      videoProvider: item.videoProvider || undefined,
+      resources: (data.studyMaterials || []).map((mat) => ({
+        id: mat.id,
+        title: mat.title,
+        url: mat.fileUrl,
+        fileType: mat.fileType || "file",
+        fileSize: mat.fileSize || 0,
+      })),
     });
   }
 

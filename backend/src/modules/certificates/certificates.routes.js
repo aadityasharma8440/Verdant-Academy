@@ -30,6 +30,13 @@ router.get(
 );
 
 router.get(
+  "/eligible-courses",
+  authenticate,
+  authorize(USER_ROLES.STUDENT, USER_ROLES.ADMIN),
+  certificatesController.getEligibleCourses
+);
+
+router.get(
   "/:id",
   authenticate,
   authorize(USER_ROLES.STUDENT, USER_ROLES.ADMIN),

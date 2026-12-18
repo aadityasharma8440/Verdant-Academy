@@ -5,7 +5,6 @@ import { CategoryCard } from "@/components/landing/categories/CategoryCard";
 import { SearchBar } from "@/components/common/SearchBar";
 import { EmptyState } from "@/components/common/EmptyState";
 import { searchCategories } from "@/lib/services/category.service";
-import { getCoursesByCategory } from "@/lib/services/course.service";
 import type { Category } from "@/types";
 
 interface CategoriesDirectoryClientProps {
@@ -42,16 +41,13 @@ export function CategoriesDirectoryClient({
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {categories.map((category) => {
-            const matchingCount = getCoursesByCategory(category.slug).length;
-            return (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                courseCount={matchingCount}
-              />
-            );
-          })}
+          {categories.map((category) => (
+            <CategoryCard
+              key={category.id}
+              category={category}
+              courseCount={category.courseCountDisplay}
+            />
+          ))}
         </div>
       )}
     </div>

@@ -26,6 +26,17 @@ const getMyCertificates = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Student: View completed courses eligible for certificate / exam
+ * GET /api/v1/certificates/eligible-courses
+ */
+const getEligibleCourses = asyncHandler(async (req, res) => {
+  const items = await certificatesService.getEligibleCoursesForCertificates(req.user._id);
+  return ApiResponse.success(res, 200, "Eligible certificate courses retrieved", {
+    items,
+  });
+});
+
+/**
  * Student (owner) or Admin: Get certificate detail
  * GET /api/v1/certificates/:id
  */
@@ -68,6 +79,7 @@ const verifyCertificatePublic = asyncHandler(async (req, res) => {
 module.exports = {
   generateCertificate,
   getMyCertificates,
+  getEligibleCourses,
   getCertificateById,
   downloadCertificatePdf,
   verifyCertificatePublic,

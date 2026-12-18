@@ -112,11 +112,11 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-[#E5E7EB] bg-white/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 w-full border-b border-[#E5E7EB]/80 bg-white/80 shadow-[0_4px_24px_-8px_rgba(31,41,55,0.06)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <BrandLogo />
 
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 rounded-full border border-[#E5E7EB]/80 bg-[#F9FAF9]/80 p-1">
             {SITE_CONFIG.navLinks.map((link) => {
               const active = isActive(link.href);
               return (
@@ -125,10 +125,10 @@ export function Navbar() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-[8px] px-3.5 py-2 text-sm font-medium transition-colors",
+                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
                     active
-                      ? "bg-[#EEF3EE] text-[#3B5941]"
-                      : "text-[#374151] hover:bg-[#F9FAF9] hover:text-[#1F2937]"
+                      ? "bg-white text-[#2F4835] shadow-[0_2px_8px_rgba(47,72,53,0.08)]"
+                      : "text-[#4B5563] hover:bg-white/70 hover:text-[#1F2937]"
                   )}
                 >
                   {link.label}

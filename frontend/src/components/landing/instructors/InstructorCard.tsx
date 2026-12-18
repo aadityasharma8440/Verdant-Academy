@@ -16,18 +16,24 @@ export function InstructorCard({ instructor, className }: InstructorCardProps) {
   return (
     <article
       className={cn(
-        "flex flex-col rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(31,41,55,0.04)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-[#D5E1D7] hover:shadow-[0_10px_25px_rgba(31,41,55,0.08)]",
+        "group flex h-full flex-col rounded-[16px] border border-[#E5E7EB] bg-gradient-to-b from-white to-[#FAF8F3]/50 p-6 shadow-[0_8px_24px_-10px_rgba(31,41,55,0.08)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#D5E1D7] hover:shadow-[0_22px_42px_-14px_rgba(47,72,53,0.16)]",
         className
       )}
     >
       <div className="flex items-start gap-4">
-        <Image
-          src={instructor.image}
-          alt={instructor.name}
-          width={64}
-          height={64}
-          className="h-16 w-16 shrink-0 rounded-full border border-[#D5E1D7] bg-[#EEF3EE] object-cover"
-        />
+        <div className="relative shrink-0">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 translate-x-1 translate-y-1 rounded-full bg-[#D5E1D7]/70 transition-transform duration-300 group-hover:translate-x-1.5 group-hover:translate-y-1.5"
+          />
+          <Image
+            src={instructor.image}
+            alt={instructor.name}
+            width={64}
+            height={64}
+            className="relative h-16 w-16 rounded-full border-2 border-white bg-[#EEF3EE] object-cover shadow-xs"
+          />
+        </div>
         <div className="min-w-0 flex-1">
           <Badge className="mb-1.5">{instructor.specialty}</Badge>
           <h3 className="truncate text-base font-semibold text-[#1F2937]">

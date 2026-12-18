@@ -5,7 +5,9 @@ import Link from "next/link";
 import {
   AlertCircle,
   Archive,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   Bell,
   CheckCircle2,
   ClipboardList,
@@ -44,7 +46,9 @@ import { ClassroomVideoPlayer } from "@/components/classroom/ClassroomVideoPlaye
 import { ClassroomDiscussionsPanel } from "@/components/classroom/ClassroomDiscussionsPanel";
 import { ClassroomAssignmentsPanel } from "@/components/classroom/ClassroomAssignmentsPanel";
 import { ClassroomQuizzesPanel } from "@/components/classroom/ClassroomQuizzesPanel";
+import { UploadedVideoLibraryTab } from "@/components/classroom/UploadedVideoLibraryTab";
 import {
+  attachExistingVideoToLesson,
   createClassroomPost,
   createRecordedClass,
   createStudyMaterial,
@@ -58,6 +62,7 @@ import {
   uploadClassroomImage,
   uploadClassroomResource,
   uploadClassroomVideo,
+  type UploadedVideoItem,
 } from "@/lib/services/classroom.service";
 import type {
   ClassroomContentStatus,
@@ -127,6 +132,49 @@ export function ClassroomManagerView({ courseId, role }: ClassroomManagerViewPro
 
   // Preview video dialog
   const [previewClass, setPreviewClass] = useState<ClassroomRecordedClass | null>(null);
+  const [reorderingClasses, setReorderingClasses] = useState(false);
+
+  const handleMoveClass = async (index: number, direction: "up" | "down") => {
+    if (!classroom || reorderingClasses) return;
+    const targetIdx = direction === "up" ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= classroom.recordedClasses.length) return;
+
+    const nextList = [...classroom.recordedClasses];
+    const [moved] = nextList.splice(index, 1);
+    nextList.splice(targetIdx, 0, moved);
+
+    setClassroom((prev) =>
+      prev ? { ...prev, recordedClasses: nextList } : prev
+    );
+    setReorderingClasses(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/v1/lessons/course/${encodeURIComponent(course.id)}/reorder`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lessons: nextList.map((c, idx) => ({ id: c.id, order: idx })),
+          }),
+        }
+      );
+      if (!res.ok) {
+        const errPayload = await res.json().catch(() => null);
+        throw new Error(errPayload?.message || "Failed to save class sequence.");
+      }
+      setFeedback({ type: "success", message: "Class sequence updated." });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err instanceof Error ? err.message : "Failed to save class sequence.",
+      });
+      await reloadClassroom();
+    } finally {
+      setReorderingClasses(false);
+    }
+  };
 
   // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
@@ -144,6 +192,8 @@ export function ClassroomManagerView({ courseId, role }: ClassroomManagerViewPro
   const [classRecordedAt, setClassRecordedAt] = useState("");
   const [classStatus, setClassStatus] = useState<ClassroomContentStatus>("published");
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [videoSourceTab, setVideoSourceTab] = useState<"upload" | "library">("upload");
+  const [attachingLibraryId, setAttachingLibraryId] = useState<string | null>(null);
   const [uploadingThumb, setUploadingThumb] = useState(false);
   const [savingClass, setSavingClass] = useState(false);
 
@@ -228,6 +278,7 @@ export function ClassroomManagerView({ courseId, role }: ClassroomManagerViewPro
     setClassDurationMinutes("");
     setClassRecordedAt(new Date().toISOString().slice(0, 10));
     setClassStatus("published");
+    setVideoSourceTab("upload");
     setClassModalOpen(true);
   };
 
@@ -244,7 +295,51 @@ export function ClassroomManagerView({ courseId, role }: ClassroomManagerViewPro
     );
     setClassRecordedAt(toDateInputValue(item.recordedAt));
     setClassStatus(item.status || "published");
+    setVideoSourceTab("upload");
     setClassModalOpen(true);
+  };
+
+  const handleSelectLibraryVideo = async (video: UploadedVideoItem) => {
+    if (editingClass?.id) {
+      setAttachingLibraryId(video._id);
+      setFeedback(null);
+      try {
+        await attachExistingVideoToLesson(video._id, editingClass.id);
+        setClassVideoUrl(video.secureUrl);
+        setClassVideoPublicId(video.publicId);
+        if (video.duration > 0 && !classDurationMinutes) {
+          setClassDurationMinutes(String(Math.max(1, Math.round(video.duration / 60))));
+        }
+        await reloadClassroom();
+        setVideoSourceTab("upload");
+        setFeedback({
+          type: "success",
+          message: "Existing uploaded video attached to lesson successfully.",
+        });
+      } catch (err: unknown) {
+        setFeedback({
+          type: "error",
+          message:
+            err instanceof Error
+              ? err.message
+              : "Failed to attach uploaded video.",
+        });
+      } finally {
+        setAttachingLibraryId(null);
+      }
+      return;
+    }
+
+    setClassVideoUrl(video.secureUrl);
+    setClassVideoPublicId(video.publicId);
+    if (video.duration > 0 && !classDurationMinutes) {
+      setClassDurationMinutes(String(Math.max(1, Math.round(video.duration / 60))));
+    }
+    setVideoSourceTab("upload");
+    setFeedback({
+      type: "success",
+      message: "Video selected from library. Click Add Class to save.",
+    });
   };
 
   const handleVideoUpload = async (file?: File | null) => {
@@ -259,10 +354,13 @@ export function ClassroomManagerView({ courseId, role }: ClassroomManagerViewPro
     setUploadingVideo(true);
     setFeedback(null);
     try {
-      const uploaded = await uploadClassroomVideo(file);
+      const uploaded = await uploadClassroomVideo(file, {
+        courseId,
+        lessonId: editingClass?.id,
+      });
       setClassVideoUrl(uploaded.secureUrl || uploaded.url);
       setClassVideoPublicId(uploaded.publicId || "");
-      if (uploaded.duration && !classDurationMinutes) {
+      if (uploaded.duration && uploaded.duration > 0) {
         setClassDurationMinutes(String(Math.max(1, Math.round(uploaded.duration / 60))));
       }
       setFeedback({ type: "success", message: "Video uploaded successfully." });
@@ -780,13 +878,16 @@ export function ClassroomManagerView({ courseId, role }: ClassroomManagerViewPro
             </div>
           ) : (
             <div className="space-y-3">
-              {recordedClasses.map((item) => (
+              {recordedClasses.map((item, idx) => (
                 <div
                   key={item.id}
                   className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="outline" className="font-mono text-xs text-[#2F4835]">
+                        #{idx + 1}
+                      </Badge>
                       <Badge className={`capitalize ${statusBadgeClass(item.status)}`}>
                         {item.status}
                       </Badge>
@@ -808,6 +909,26 @@ export function ClassroomManagerView({ courseId, role }: ClassroomManagerViewPro
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={idx === 0 || reorderingClasses}
+                      onClick={() => void handleMoveClass(idx, "up")}
+                      aria-label={`Move ${item.title} up`}
+                      title="Move Up"
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={idx === recordedClasses.length - 1 || reorderingClasses}
+                      onClick={() => void handleMoveClass(idx, "down")}
+                      aria-label={`Move ${item.title} down`}
+                      title="Move Down"
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
                     <Button
                       size="sm"
                       variant="outline"
@@ -1280,26 +1401,65 @@ export function ClassroomManagerView({ courseId, role }: ClassroomManagerViewPro
                 </select>
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="rc-video">Video URL or Upload Video *</Label>
-              <Input
-                id="rc-video"
-                required
-                value={classVideoUrl}
-                onChange={(e) => setClassVideoUrl(e.target.value)}
-                placeholder="https://... (YouTube, Vimeo, Cloudinary, or direct MP4)"
-              />
-              <label className="mt-1 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAF9] px-3 py-1.5 text-xs font-medium text-[#1F2937] hover:border-[#6B8F71]">
-                <Upload className="h-3.5 w-3.5 text-[#6B8F71]" />
-                {uploadingVideo ? "Uploading Video..." : "Upload Video File (MP4/WebM/MOV)"}
-                <input
-                  type="file"
-                  accept="video/mp4,video/webm,video/quicktime"
-                  className="hidden"
-                  disabled={uploadingVideo}
-                  onChange={(e) => void handleVideoUpload(e.target.files?.[0])}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label htmlFor="rc-video">Video Source *</Label>
+                <div className="inline-flex rounded-lg border border-[#E5E7EB] bg-[#F9FAF9] p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setVideoSourceTab("upload")}
+                    className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                      videoSourceTab === "upload"
+                        ? "bg-white text-[#1F2937] shadow-xs"
+                        : "text-[#6B7280] hover:text-[#1F2937]"
+                    }`}
+                  >
+                    Upload / URL
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVideoSourceTab("library")}
+                    className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                      videoSourceTab === "library"
+                        ? "bg-white text-[#1F2937] shadow-xs"
+                        : "text-[#6B7280] hover:text-[#1F2937]"
+                    }`}
+                  >
+                    Uploaded Library
+                  </button>
+                </div>
+              </div>
+
+              {videoSourceTab === "upload" ? (
+                <>
+                  <Input
+                    id="rc-video"
+                    required
+                    value={classVideoUrl}
+                    onChange={(e) => setClassVideoUrl(e.target.value)}
+                    placeholder="https://... (YouTube, Vimeo, Cloudinary, or direct MP4)"
+                  />
+                  <label className="mt-1 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAF9] px-3 py-1.5 text-xs font-medium text-[#1F2937] hover:border-[#6B8F71]">
+                    <Upload className="h-3.5 w-3.5 text-[#6B8F71]" />
+                    {uploadingVideo
+                      ? "Uploading Video..."
+                      : "Upload Video File (MP4/WebM/MOV)"}
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm,video/quicktime"
+                      className="hidden"
+                      disabled={uploadingVideo}
+                      onChange={(e) => void handleVideoUpload(e.target.files?.[0])}
+                    />
+                  </label>
+                </>
+              ) : (
+                <UploadedVideoLibraryTab
+                  currentLessonId={editingClass?.id}
+                  attachingId={attachingLibraryId}
+                  onSelectVideo={handleSelectLibraryVideo}
                 />
-              </label>
+              )}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">

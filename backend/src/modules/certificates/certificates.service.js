@@ -5,6 +5,8 @@ const Enrollment = require("../../models/Enrollment.model");
 const Progress = require("../../models/Progress.model");
 const Course = require("../../models/Course.model");
 const User = require("../../models/User.model");
+const ClassroomQuiz = require("../../models/ClassroomQuiz.model");
+const QuizAttempt = require("../../models/QuizAttempt.model");
 const notificationsService = require("../notifications/notifications.service");
 const env = require("../../config/env.config");
 const logger = require("../../utils/logger");
@@ -51,6 +53,30 @@ async function generateCertificate(studentId, courseId) {
     throw ApiError.badRequest(
       "Course must be 100% completed before a Certificate of Completion can be issued"
     );
+  }
+
+  // 2.5 Check 70% pass requirement on course Certificate Exam (if instructor published a quiz)
+  const certQuiz = await ClassroomQuiz.findOne({
+    course: courseId,
+    status: "published",
+  })
+    .sort({ isCertificateExam: -1, createdAt: -1 })
+    .lean();
+
+  if (certQuiz) {
+    const passedAttempt = await QuizAttempt.findOne({
+      course: courseId,
+      quiz: certQuiz._id,
+      student: studentId,
+      status: { $in: ["submitted", "auto_submitted"] },
+      percentage: { $gte: 70 },
+    }).lean();
+
+    if (!passedAttempt) {
+      throw ApiError.badRequest(
+        `You must pass "${certQuiz.title}" with at least 70% to earn your Certificate of Completion.`
+      );
+    }
   }
 
   // 3. Idempotency: Return existing certificate if already generated
@@ -197,9 +223,108 @@ async function verifyCertificatePublic(certificateNumber) {
   };
 }
 
+async function getEligibleCoursesForCertificates(studentId) {
+  const [enrollments, progresses, certs] = await Promise.all([
+    Enrollment.find({
+      student: studentId,
+      status: { $in: ["active", "completed"] },
+    })
+      .populate({
+        path: "course",
+        select: "title slug instructor",
+        populate: { path: "instructor", select: "name" },
+      })
+      .lean(),
+    Progress.find({ student: studentId }).lean(),
+    Certificate.find({ student: studentId }).lean(),
+  ]);
+
+  const progressMap = new Map(progresses.map((p) => [String(p.course), p]));
+  const certMap = new Map(certs.map((c) => [String(c.course), c]));
+
+  const validEnrollments = enrollments.filter((e) => Boolean(e.course));
+  const results = [];
+
+  for (const enr of validEnrollments) {
+    const courseId = String(enr.course._id);
+    const p = progressMap.get(courseId);
+    const cert = certMap.get(courseId) || null;
+    const progressPercent = Math.min(100, Math.max(0, Number(p?.percent) || 0));
+    const isCourseCompleted =
+      enr.status === "completed" ||
+      Boolean(p && (p.isCompleted || progressPercent >= 100)) ||
+      Boolean(cert);
+
+    const certQuiz = await ClassroomQuiz.findOne({
+      course: courseId,
+      status: "published",
+      ...(isCourseCompleted ? {} : { isCertificateExam: true }),
+    })
+      .sort({ isCertificateExam: -1, createdAt: -1 })
+      .lean();
+
+    // Show on Certificates page if course is 100% completed OR has a published Certification Exam
+    if (!isCourseCompleted && !certQuiz) {
+      continue;
+    }
+
+    let examQuiz = null;
+    if (certQuiz) {
+      const attempts = await QuizAttempt.find({
+        course: courseId,
+        quiz: certQuiz._id,
+        student: studentId,
+        status: { $in: ["submitted", "auto_submitted"] },
+      })
+        .select("percentage")
+        .lean();
+
+      const bestScorePercent = attempts.reduce(
+        (max, a) => Math.max(max, Number(a.percentage) || 0),
+        0
+      );
+      examQuiz = {
+        id: String(certQuiz._id),
+        title: certQuiz.title,
+        durationMinutes: certQuiz.durationMinutes || 30,
+        questionCount: Array.isArray(certQuiz.questions) ? certQuiz.questions.length : 0,
+        totalMarks: certQuiz.totalMarks || 0,
+        passingPercent: 70,
+        attemptsUsed: attempts.length,
+        maxAttempts: certQuiz.maxAttempts || 1,
+        bestScorePercent,
+        passed: bestScorePercent >= 70,
+      };
+    }
+
+    results.push({
+      courseId,
+      courseTitle: enr.course.title,
+      instructorName: enr.course.instructor?.name || "Verdant Faculty",
+      isCourseCompleted,
+      progressPercent: isCourseCompleted ? 100 : progressPercent,
+      completedAt: enr.completedAt || enr.updatedAt,
+      certificate: cert
+        ? {
+            id: String(cert._id),
+            certificateNumber: cert.certificateNumber,
+            studentName: cert.studentName,
+            courseTitle: cert.courseTitle,
+            instructorName: cert.instructorName,
+            issuedAt: cert.issuedAt,
+          }
+        : null,
+      examQuiz,
+    });
+  }
+
+  return results;
+}
+
 module.exports = {
   generateCertificate,
   getMyCertificates,
+  getEligibleCoursesForCertificates,
   getCertificateById,
   getCertificatePdf,
   verifyCertificatePublic,

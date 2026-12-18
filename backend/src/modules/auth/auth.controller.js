@@ -63,6 +63,21 @@ async function login(req, res) {
     userAgent,
   });
 
+  if (result.requiresEmailVerification && !result.sessionToken) {
+    return ApiResponse.success(
+      res,
+      200,
+      "Please verify your email address. A 6-digit OTP has been sent to your email.",
+      {
+        user: null,
+        mustChangePassword: result.mustChangePassword,
+        requiresEmailVerification: true,
+        email: result.email,
+        role: result.role,
+      }
+    );
+  }
+
   // Attach session token in HttpOnly cookie
   res.cookie(env.SESSION_COOKIE_NAME, result.sessionToken, getCookieOptions());
 
@@ -249,6 +264,30 @@ async function verifyEmail(req, res) {
 }
 
 /**
+ * Verify email with 6-digit OTP and sign in
+ * POST /api/v1/auth/verify-otp
+ */
+async function verifyOtp(req, res) {
+  const { email, otp } = req.body;
+  const ipAddress = req.ip || req.socket.remoteAddress || "";
+  const userAgent = req.headers["user-agent"] || "";
+
+  const result = await authService.verifyEmailOtp({
+    email,
+    otp,
+    ipAddress,
+    userAgent,
+  });
+
+  res.cookie(env.SESSION_COOKIE_NAME, result.sessionToken, getCookieOptions());
+
+  return ApiResponse.success(res, 200, "Email verified and signed in successfully.", {
+    user: result.user,
+    mustChangePassword: result.mustChangePassword,
+  });
+}
+
+/**
  * Resend email verification link
  * POST /api/v1/auth/resend-verification
  */
@@ -268,6 +307,7 @@ module.exports = {
   forgotPassword,
   resetPassword,
   verifyEmail,
+  verifyOtp,
   resendVerification,
   getActiveSessions,
   revokeSession,

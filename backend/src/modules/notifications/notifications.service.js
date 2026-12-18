@@ -4,6 +4,7 @@ const User = require("../../models/User.model");
 const emailService = require("../../services/email.service");
 const env = require("../../config/env.config");
 const logger = require("../../utils/logger");
+const realtimeService = require("../realtime/realtime.service");
 const ApiError = require("../../utils/apiError");
 const { formatPaginationMeta } = require("../../utils/pagination");
 
@@ -89,6 +90,18 @@ async function markNotificationRead(notificationId, userId) {
   notif.isRead = true;
   notif.readAt = new Date();
   await notif.save();
+
+  // Push live in-app notification over SSE if user is connected
+  realtimeService.emitToUser(recipientId, "notification", {
+    _id: notif._id.toString(),
+    id: notif._id.toString(),
+    title: notif.title,
+    message: notif.message,
+    type: notif.type,
+    href: notif.href,
+    isRead: false,
+    createdAt: notif.createdAt,
+  });
 
   return notif;
 }
@@ -200,6 +213,18 @@ async function sendNotification({
   });
 
   await notif.save();
+
+  // Push live in-app notification over SSE if user is connected
+  realtimeService.emitToUser(recipientId, "notification", {
+    _id: notif._id.toString(),
+    id: notif._id.toString(),
+    title: notif.title,
+    message: notif.message,
+    type: notif.type,
+    href: notif.href,
+    isRead: false,
+    createdAt: notif.createdAt,
+  });
 
   // 3. Dispatch Email Channel (if enabled)
   const isEmailActive = env.EMAIL_NOTIFICATION_ENABLED !== false && sendEmail !== false;

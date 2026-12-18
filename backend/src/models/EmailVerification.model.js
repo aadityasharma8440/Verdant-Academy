@@ -14,6 +14,15 @@ const emailVerificationSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    otpHash: {
+      type: String,
+      default: "",
+      index: true,
+    },
+    attempts: {
+      type: Number,
+      default: 0,
+    },
     expiresAt: {
       type: Date,
       required: [true, "Expiration timestamp is required"],

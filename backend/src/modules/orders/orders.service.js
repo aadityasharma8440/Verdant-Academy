@@ -88,11 +88,12 @@ async function checkout(studentId, { paymentMethod = "provider_checkout", coupon
     }
   }
 
-  // 4. Check for existing active enrollments
+  // 4. Check for existing active or completed enrollments (that have not expired)
   const activeEnrollments = await Enrollment.find({
     student: studentId,
     course: { $in: resolvedCourseIds },
-    status: "active",
+    status: { $in: ["active", "completed"] },
+    $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
   }).populate("course", "title");
 
   if (activeEnrollments.length > 0) {
@@ -100,7 +101,7 @@ async function checkout(studentId, { paymentMethod = "provider_checkout", coupon
       .map((e) => e.course?.title || e.course)
       .join(", ");
     throw ApiError.badRequest(
-      `You are already actively enrolled in: ${enrolledTitles}`
+      `You have already purchased: ${enrolledTitles}`
     );
   }
 

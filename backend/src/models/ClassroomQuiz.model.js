@@ -140,6 +140,10 @@ const classroomQuizSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isCertificateExam: {
+      type: Boolean,
+      default: false,
+    },
     status: {
       type: String,
       enum: ["draft", "published", "archived"],

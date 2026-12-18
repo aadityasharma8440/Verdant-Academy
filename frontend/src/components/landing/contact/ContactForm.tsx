@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { MagneticButton } from "@/components/common/animations/MagneticButton";
 import { contactSchema, type ContactFormValues } from "@/validations";
 
 export function ContactForm() {
@@ -112,19 +113,26 @@ export function ContactForm() {
         <p className="text-xs text-[#6B7280]">
           Demo mode: form validates locally with no backend request.
         </p>
-        <Button type="submit" size="lg" disabled={submitting}>
-          {submitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Sending...
-            </>
-          ) : (
-            <>
-              <Send className="h-4 w-4" />
-              Send Message
-            </>
-          )}
-        </Button>
+        <MagneticButton disabled={submitting}>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={submitting}
+            className="group bg-[#6B8F71] text-white shadow-[0_10px_25px_-6px_rgba(47,72,53,0.35)] transition-shadow duration-200 hover:bg-[#58785E] hover:shadow-[0_14px_30px_-6px_rgba(47,72,53,0.45)]"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Sending...
+              </>
+            ) : (
+              <>
+                <Send className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                Send Message
+              </>
+            )}
+          </Button>
+        </MagneticButton>
       </div>
     </form>
   );

@@ -58,6 +58,33 @@ function detectMagicType(buffer) {
     return "image/webp";
   }
 
+  // AVIF / HEIC / HEIF (ISO Base Media File Format: ....ftyp<brand>)
+  if (buffer.length >= 12 && buffer.toString("ascii", 4, 8) === "ftyp") {
+    const brand = buffer.toString("ascii", 8, 12).toLowerCase();
+    if (brand.startsWith("avif") || brand.startsWith("avis")) return "image/avif";
+    if (brand.startsWith("heic") || brand.startsWith("heix") || brand.startsWith("mif1")) {
+      return "image/heic";
+    }
+  }
+
+  // BMP: 42 4D
+  if (buffer[0] === 0x42 && buffer[1] === 0x4d) {
+    return "image/bmp";
+  }
+
+  // ICO: 00 00 01 00
+  if (buffer[0] === 0x00 && buffer[1] === 0x00 && buffer[2] === 0x01 && buffer[3] === 0x00) {
+    return "image/x-icon";
+  }
+
+  // TIFF: II*\0 or MM\0*
+  if (
+    (buffer[0] === 0x49 && buffer[1] === 0x49 && buffer[2] === 0x2a && buffer[3] === 0x00) ||
+    (buffer[0] === 0x4d && buffer[1] === 0x4d && buffer[2] === 0x00 && buffer[3] === 0x2a)
+  ) {
+    return "image/tiff";
+  }
+
   // PDF: 25 50 44 46 (%PDF)
   if (buffer.toString("ascii", 0, 4) === "%PDF") {
     return "application/pdf";
@@ -83,23 +110,14 @@ function detectMagicType(buffer) {
  */
 const imageFileFilter = (req, file, cb) => {
   const ext = path.extname(file.originalname).toLowerCase();
-  if (!UPLOAD_LIMITS.ALLOWED_IMAGE_EXTS.includes(ext)) {
-    return cb(
-      ApiError.badRequest(
-        `Invalid file extension "${ext}". Allowed image extensions: ${UPLOAD_LIMITS.ALLOWED_IMAGE_EXTS.join(
-          ", "
-        )}`
-      ),
-      false
-    );
-  }
+  const isImageMime =
+    typeof file.mimetype === "string" && file.mimetype.toLowerCase().startsWith("image/");
+  const isAllowedExt = UPLOAD_LIMITS.ALLOWED_IMAGE_EXTS.includes(ext);
 
-  if (!UPLOAD_LIMITS.ALLOWED_IMAGE_MIMES.includes(file.mimetype)) {
+  if (!isImageMime && !isAllowedExt) {
     return cb(
       ApiError.badRequest(
-        `Invalid image MIME type "${file.mimetype}". Allowed types: ${UPLOAD_LIMITS.ALLOWED_IMAGE_MIMES.join(
-          ", "
-        )}`
+        `Invalid image file "${ext || file.mimetype}". Please upload a valid image file.`
       ),
       false
     );
@@ -167,15 +185,19 @@ function uploadSingleImage(fieldName = "file") {
 
       // Secondary magic byte validation to prevent MIME spoofing
       const detectedMime = detectMagicType(req.file.buffer);
-      if (!detectedMime || !UPLOAD_LIMITS.ALLOWED_IMAGE_MIMES.includes(detectedMime)) {
+      if (detectedMime && !detectedMime.startsWith("image/")) {
         return next(
           ApiError.badRequest(
-            "File content does not match allowed image format. Magic byte check failed."
+            "File content does not match an allowed image format."
           )
         );
       }
 
-      req.file.verifiedMime = detectedMime;
+      req.file.verifiedMime =
+        detectedMime ||
+        (req.file.mimetype && req.file.mimetype.startsWith("image/")
+          ? req.file.mimetype
+          : "image/jpeg");
       next();
     });
   };

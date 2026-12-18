@@ -30,11 +30,13 @@ async function computeCartState(cartDoc, studentId) {
   }
 
   // Check enrollment status for each course to warn or flag
+  const now = new Date();
   const courseIds = validItems.map((item) => item.course._id);
   const activeEnrollments = await Enrollment.find({
     student: studentId,
     course: { $in: courseIds },
-    status: "active",
+    status: { $in: ["active", "completed"] },
+    $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
   }).select("course");
 
   const enrolledCourseIdSet = new Set(
@@ -169,15 +171,16 @@ async function addItemToCart(studentId, courseId) {
 
   const resolvedCourseId = course._id;
 
-  // Check if student is already actively enrolled
+  // Check if student is already enrolled (active or completed, non-expired)
   const existingEnrollment = await Enrollment.findOne({
     student: studentId,
     course: resolvedCourseId,
-    status: "active",
+    status: { $in: ["active", "completed"] },
+    $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
   });
 
   if (existingEnrollment) {
-    throw ApiError.badRequest("You are already actively enrolled in this course");
+    throw ApiError.badRequest("You have already purchased this course");
   }
 
   let cart = await Cart.findOne({ student: studentId });

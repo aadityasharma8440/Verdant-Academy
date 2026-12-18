@@ -15,11 +15,14 @@ const ordersRoutes = require("./modules/orders/orders.routes");
 const paymentsRoutes = require("./modules/payments/payments.routes");
 const enrollmentsRoutes = require("./modules/enrollments/enrollments.routes");
 const progressRoutes = require("./modules/progress/progress.routes");
+const notesRoutes = require("./modules/notes/notes.routes");
 const reviewsRoutes = require("./modules/reviews/reviews.routes");
 const certificatesRoutes = require("./modules/certificates/certificates.routes");
 const dashboardRoutes = require("./modules/dashboard/dashboard.routes");
 const analyticsRoutes = require("./modules/analytics/analytics.routes");
 const notificationsRoutes = require("./modules/notifications/notifications.routes");
+const realtimeRoutes = require("./modules/realtime/realtime.routes");
+const aiRoutes = require("./modules/ai/ai.routes");
 const announcementsRoutes = require("./modules/announcements/announcements.routes");
 const bannersRoutes = require("./modules/banners/banners.routes");
 const supportRoutes = require("./modules/support/support.routes");
@@ -90,6 +93,9 @@ router.use("/enrollments", enrollmentsRoutes);
 // Progress module (Lesson completion, Course percentage)
 router.use("/progress", progressRoutes);
 
+// Notes & Bookmarks module (Timestamped student notes)
+router.use("/notes", notesRoutes);
+
 // Reviews module (Course reviews, Ratings, Moderation)
 router.use("/reviews", reviewsRoutes);
 
@@ -104,6 +110,12 @@ router.use("/analytics", analyticsRoutes);
 
 // Notifications module (Student & user in-app notifications)
 router.use("/notifications", notificationsRoutes);
+
+// Real-time SSE stream for live notifications & classroom Q&A
+router.use("/realtime", realtimeRoutes);
+
+// AI Study Assistant & Instructor Quiz Generator
+router.use("/ai", aiRoutes);
 
 // Announcements module (Public active, Admin management)
 router.use("/announcements", announcementsRoutes);

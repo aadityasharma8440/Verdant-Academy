@@ -166,6 +166,23 @@ function validateResendVerification(data = {}) {
   };
 }
 
+function validateVerifyOtp(data = {}) {
+  const errors = [];
+  const email = typeof data.email === "string" ? data.email.trim() : "";
+  const otp = typeof data.otp === "string" ? data.otp.trim() : "";
+  if (!email) {
+    errors.push("Email address is required.");
+  }
+  if (!/^\d{6}$/.test(otp)) {
+    errors.push("A valid 6-digit OTP code is required.");
+  }
+  return {
+    isValid: errors.length === 0,
+    message: errors[0] || "Validation succeeded",
+    errors,
+  };
+}
+
 module.exports = {
   validateRegisterStudent,
   validateLogin,
@@ -173,6 +190,7 @@ module.exports = {
   validateForgotPassword,
   validateResetPassword,
   validateVerifyEmail,
+  validateVerifyOtp,
   validateResendVerification,
 };
 

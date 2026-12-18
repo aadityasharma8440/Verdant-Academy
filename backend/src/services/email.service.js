@@ -183,12 +183,15 @@ function wrapEmailLayout({ title, previewText, contentHtml, footerExtraHtml = ""
 /**
  * 1. Email Verification Template
  */
-function generateVerificationEmail({ name, verificationUrl, expiresHours = 24 }) {
+function generateVerificationEmail({ name, verificationUrl, otpCode = "", expiresHours = 24 }) {
   const safeName = escapeHtml(name || "Learner");
   const safeUrl = escapeHtml(verificationUrl);
+  const safeOtp = escapeHtml(otpCode);
   const safeHours = escapeHtml(String(expiresHours));
 
-  const subject = `Verify your email for ${BRAND.name}`;
+  const subject = otpCode
+    ? `${otpCode} is your verification code for ${BRAND.name}`
+    : `Verify your email for ${BRAND.name}`;
 
   const contentHtml = `
     <h1 style="margin: 0 0 16px 0; font-size: 22px; font-weight: 700; color: ${BRAND.textColor}; letter-spacing: -0.3px;">
@@ -198,8 +201,16 @@ function generateVerificationEmail({ name, verificationUrl, expiresHours = 24 })
       Hello <strong style="color: ${BRAND.textColor};">${safeName}</strong>,
     </p>
     <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: ${BRAND.mutedText};">
-      Welcome to Verdant Academy! Please confirm your email address to activate your learner account, track your course progress, and unlock verifiable completion certificates.
+      Welcome to Verdant Academy! Please confirm your email address to activate your account, track your course progress, and access your dashboard.
     </p>
+    ${
+      safeOtp
+        ? `<div style="margin: 20px 0; padding: 18px; border-radius: 10px; background-color: ${BRAND.neutralBg}; border: 1px solid #D5E1D7; text-align: center;">
+            <p style="margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: ${BRAND.mutedText};">Your 6-Digit Verification OTP</p>
+            <p style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: 6px; color: ${BRAND.primaryColor}; font-family: monospace;">${safeOtp}</p>
+          </div>`
+        : ""
+    }
 
     <!-- Action Button -->
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 28px 0;">
@@ -461,8 +472,8 @@ async function sendEmail({ to, subject, html, text = "", from = env.EMAIL_FROM }
 /**
  * Send an email verification link to a user
  */
-async function sendVerificationEmail({ to, name, verificationUrl, expiresHours = 24 }) {
-  const template = generateVerificationEmail({ name, verificationUrl, expiresHours });
+async function sendVerificationEmail({ to, name, verificationUrl, otpCode = "", expiresHours = 24 }) {
+  const template = generateVerificationEmail({ name, verificationUrl, otpCode, expiresHours });
   return sendEmail({
     to,
     subject: template.subject,

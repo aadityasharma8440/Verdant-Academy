@@ -15,6 +15,26 @@ const completedLessonItemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const lessonPositionItemSchema = new mongoose.Schema(
+  {
+    lesson: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Lesson",
+      required: true,
+    },
+    positionSeconds: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    updatedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false }
+);
+
 const progressSchema = new mongoose.Schema(
   {
     student: {
@@ -31,6 +51,10 @@ const progressSchema = new mongoose.Schema(
     },
     completedLessons: {
       type: [completedLessonItemSchema],
+      default: [],
+    },
+    lessonPositions: {
+      type: [lessonPositionItemSchema],
       default: [],
     },
     currentLesson: {

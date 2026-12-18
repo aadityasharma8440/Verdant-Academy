@@ -38,10 +38,11 @@ export function StudentCheckoutView() {
     cartIds,
     cartCourses,
     appliedCoupon,
+    removeFromCart,
     clearCart,
   } = useStore();
   const { user } = useAuth();
-  const { refreshEnrollments, refreshOrders } = useStudent();
+  const { enrollments, refreshEnrollments, refreshOrders } = useStudent();
 
   const [paymentMethod, setPaymentMethod] =
     useState<Order["paymentMethod"]>("Card Demo");
@@ -103,6 +104,24 @@ export function StudentCheckoutView() {
     });
   }, [cartCourses, cartIds]);
 
+  const enrolledIdSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of enrollments || []) {
+      if (e.isExpired) continue;
+      if (e.courseId) set.add(String(e.courseId));
+      if (e.courseSlug) set.add(String(e.courseSlug));
+    }
+    return set;
+  }, [enrollments]);
+
+  const alreadyPurchasedCourses = useMemo(
+    () =>
+      displayCourses.filter(
+        (c) => enrolledIdSet.has(c.id) || enrolledIdSet.has(c.slug)
+      ),
+    [displayCourses, enrolledIdSet]
+  );
+
   const subtotal = displayCourses.reduce((sum, c) => sum + (c.price || 0), 0);
   const couponDiscount = calculateCouponDiscount(
     subtotal,
@@ -110,9 +129,22 @@ export function StudentCheckoutView() {
   );
   const finalTotal = Math.max(0, subtotal - couponDiscount);
 
+  const handleRemovePurchased = () => {
+    for (const c of alreadyPurchasedCourses) {
+      removeFromCart(c.id, c.title);
+    }
+    toast.success("Removed already-purchased courses from cart.");
+  };
+
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     if (displayCourses.length === 0) return;
+    if (alreadyPurchasedCourses.length > 0) {
+      toast.error(
+        `You already own: ${alreadyPurchasedCourses.map((c) => c.title).join(", ")}. Please remove them before checkout.`
+      );
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -272,6 +304,35 @@ export function StudentCheckoutView() {
           Frontend-only checkout demonstration. No real payment or card details are collected or stored.
         </p>
       </div>
+
+      {alreadyPurchasedCourses.length > 0 && (
+        <div className="flex flex-col justify-between gap-3 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-4 sm:flex-row sm:items-center">
+          <div className="text-xs text-[#991B1B]">
+            <p className="text-sm font-semibold text-[#DC2626]">
+              Already Purchased Course(s) in Cart
+            </p>
+            <p className="mt-0.5">
+              You are already enrolled in:{" "}
+              <strong>{alreadyPurchasedCourses.map((c) => c.title).join(", ")}</strong>.
+              Remove them to continue or open them from My Learning.
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleRemovePurchased}
+              className="border-[#DC2626]/40 bg-white text-[#DC2626] hover:bg-[#FEF2F2]"
+            >
+              Remove Purchased
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/student/my-learning">Go to My Learning</Link>
+            </Button>
+          </div>
+        </div>
+      )}
 
       <form
         onSubmit={handleCheckout}

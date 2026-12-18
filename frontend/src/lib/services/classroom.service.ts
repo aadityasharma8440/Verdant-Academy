@@ -203,10 +203,18 @@ export async function deleteStudyMaterial(
 async function uploadFileToEndpoint(
   endpoint: "/api/v1/uploads/video" | "/api/v1/uploads/image" | "/api/v1/uploads/resource",
   file: File,
-  fallbackMessage: string
+  fallbackMessage: string,
+  extraFields?: Record<string, string | undefined>
 ): Promise<ClassroomUploadResult> {
   const formData = new FormData();
   formData.append("file", file);
+  if (extraFields) {
+    for (const [key, value] of Object.entries(extraFields)) {
+      if (value) {
+        formData.append(key, value);
+      }
+    }
+  }
 
   const res = await fetch(endpoint, {
     method: "POST",
@@ -216,11 +224,58 @@ async function uploadFileToEndpoint(
   return parseApiResponse<ClassroomUploadResult>(res, fallbackMessage);
 }
 
-export function uploadClassroomVideo(file: File): Promise<ClassroomUploadResult> {
+export function uploadClassroomVideo(
+  file: File,
+  options?: { courseId?: string; lessonId?: string }
+): Promise<ClassroomUploadResult> {
   return uploadFileToEndpoint(
     "/api/v1/uploads/video",
     file,
-    "Failed to upload video file."
+    "Failed to upload video file.",
+    options
+  );
+}
+
+export interface UploadedVideoItem {
+  _id: string;
+  publicId: string;
+  resourceType: "video" | "image" | "raw";
+  format: string;
+  bytes: number;
+  duration: number;
+  originalFilename: string;
+  createdAt: string;
+  secureUrl: string;
+  course: { _id: string; title: string; slug: string } | null;
+  lesson: { _id: string; title: string; legacyId: string | null } | null;
+}
+
+export async function listUploadedVideos(): Promise<UploadedVideoItem[]> {
+  const res = await fetch("/api/v1/uploads?resourceType=video&limit=50", {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+  });
+  const data = await parseApiResponse<{ items: UploadedVideoItem[] }>(
+    res,
+    "Failed to load uploaded video library."
+  );
+  return Array.isArray(data?.items) ? data.items : [];
+}
+
+export async function attachExistingVideoToLesson(
+  uploadId: string,
+  lessonId: string
+): Promise<{ lesson: unknown; upload: { _id: string; publicId: string } }> {
+  const res = await fetch("/api/v1/uploads/attach-video", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uploadId, lessonId }),
+  });
+  return parseApiResponse<{ lesson: unknown; upload: { _id: string; publicId: string } }>(
+    res,
+    "Failed to attach video to lesson."
   );
 }
 

@@ -19,6 +19,7 @@ import {
   registerStudentApi,
   resolveDemoUserFromLogin,
   setClientSessionCookie,
+  verifyOtpApi,
 } from "@/lib/services/auth.service";
 import { submitInstructorApplicationApi } from "@/lib/services/instructorApplication.service";
 import { useCurrency } from "@/providers/CurrencyProvider";
@@ -42,6 +43,11 @@ interface AuthContextValue {
     email: string;
     password: string;
     role?: UserRole;
+    rememberMe?: boolean;
+  }) => Promise<DemoUser | null>;
+  verifyOtpWithEmail: (options: {
+    email: string;
+    otp: string;
     rememberMe?: boolean;
   }) => Promise<DemoUser>;
   loginDemo: (options: {
@@ -159,7 +165,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           expectedRole: options.role,
         });
 
-        const authUser = result.user;
+        if (result.requiresEmailVerification && !result.user) {
+          const targetEmail = result.email || options.email.trim();
+          setPendingVerificationEmail(targetEmail);
+          toast.info("OTP sent to your email. Please verify to sign in.");
+          return null;
+        }
+
+        const authUser = result.user!;
         if (options.rememberMe !== undefined) {
           authUser.rememberMe = options.rememberMe;
         }
@@ -184,6 +197,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   // Fallback demo login helper
+  const verifyOtpWithEmail = useCallback(
+    async (options: { email: string; otp: string; rememberMe?: boolean }) => {
+      const result = await verifyOtpApi({
+        email: options.email,
+        otp: options.otp,
+      });
+      const authUser = result.user;
+      if (options.rememberMe !== undefined) {
+        authUser.rememberMe = options.rememberMe;
+      }
+      setUser(authUser);
+      setClientSessionCookie(authUser);
+      setPendingVerificationEmail(null);
+      const savedCountry = authUser.country?.trim().toUpperCase();
+      if (savedCountry) {
+        setCurrency(savedCountry === "IN" ? "INR" : "USD");
+      }
+      toast.success(`Email verified! Signed in as ${authUser.name}`);
+      return authUser;
+    },
+    [setCurrency]
+  );
+
   const loginDemo = useCallback(
     (options: { email: string; role?: DemoRole; rememberMe?: boolean }) => {
       const demoUser = resolveDemoUserFromLogin(
@@ -385,6 +421,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         pendingVerificationEmail,
         instructorApplications,
         loginWithCredentials,
+        verifyOtpWithEmail,
         loginDemo,
         registerDemo,
         changePassword,

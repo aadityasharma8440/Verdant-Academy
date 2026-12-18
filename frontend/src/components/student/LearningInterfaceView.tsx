@@ -1,28 +1,28 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
 import {
   ArrowLeft,
+  Bookmark,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Circle,
+  Clock,
   Download,
   FileText,
   MessageSquare,
   PanelRightClose,
   PanelRightOpen,
-  Pause,
-  Play,
   Plus,
+  Sparkles,
   Trash2,
-  Volume2,
 } from "lucide-react";
+import { ClassroomVideoPlayer } from "@/components/classroom/ClassroomVideoPlayer";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Accordion,
@@ -95,13 +95,118 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
     enrollment?.currentLessonId ?? allLessons[0]?.lesson.id ?? ""
   );
   const [sidebarVisible, setSidebarVisible] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [videoPercent, setVideoPercent] = useState(35);
-  const [playbackSpeed, setPlaybackSpeed] = useState<"1x" | "1.25x" | "1.5x">(
-    "1x"
-  );
+  const [currentTimeSeconds, setCurrentTimeSeconds] = useState(0);
+  const [savedPositions, setSavedPositions] = useState<Record<string, number>>({});
+  const [seekRequest, setSeekRequest] = useState<{ seconds: number; nonce: number } | null>(null);
+  const lastSavedSecRef = useRef<Record<string, number>>({});
   const [noteInput, setNoteInput] = useState("");
   const [questionInput, setQuestionInput] = useState("");
+  const [dbNotes, setDbNotes] = useState<
+    {
+      id: string;
+      courseId: string;
+      lessonId: string;
+      lessonTitle: string;
+      content: string;
+      timestampSeconds: number;
+      isBookmark: boolean;
+      createdAt: string;
+    }[]
+  >([]);
+  const [isSavingNote, setIsSavingNote] = useState(false);
+  const [aiQuestion, setAiQuestion] = useState("");
+  const [aiMessages, setAiMessages] = useState<
+    { role: "user" | "assistant"; text: string }[]
+  >([]);
+  const [isAskingAi, setIsAskingAi] = useState(false);
+
+  const handleAskAi = async (promptText?: string) => {
+    const query = (promptText ?? aiQuestion).trim();
+    if (!query || isAskingAi) return;
+    if (!promptText) setAiQuestion("");
+    setAiMessages((prev) => [...prev, { role: "user", text: query }]);
+    setIsAskingAi(true);
+    try {
+      const res = await fetch("/api/v1/ai/study-assistant", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courseTitle: course.title,
+          lessonTitle: currentLesson?.title || course.title,
+          lessonDescription: currentLesson?.description || "",
+          question: query,
+        }),
+      });
+      const payload = await res.json();
+      if (!res.ok) {
+        throw new Error(payload?.message || "Failed to get AI response");
+      }
+      setAiMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          text: payload?.data?.answer || "No response generated.",
+        },
+      ]);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "AI Tutor request failed");
+    } finally {
+      setIsAskingAi(false);
+    }
+  };
+
+  const isDynamicCourse = /^[0-9a-fA-F]{24}$/.test(course.id);
+
+  useEffect(() => {
+    if (!isDynamicCourse) return;
+    let active = true;
+    fetch(`/api/v1/notes/course/${encodeURIComponent(course.id)}`, {
+      credentials: "include",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !Array.isArray(payload?.data?.notes)) return;
+        setDbNotes(payload.data.notes);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [course.id, isDynamicCourse]);
+
+  useEffect(() => {
+    if (!/^[0-9a-fA-F]{24}$/.test(course.id)) return;
+    let active = true;
+    fetch(`/api/v1/progress/course/${encodeURIComponent(course.id)}`, {
+      credentials: "include",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !payload?.data?.lessonPositions) return;
+        setSavedPositions(payload.data.lessonPositions);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [course.id]);
+
+  const persistLessonPosition = useCallback(
+    (lessonId: string, seconds: number) => {
+      if (!/^[0-9a-fA-F]{24}$/.test(lessonId)) return;
+      const last = lastSavedSecRef.current[lessonId] ?? -10;
+      if (Math.abs(seconds - last) < 5) return;
+      lastSavedSecRef.current[lessonId] = seconds;
+      fetch(`/api/v1/progress/lesson/${encodeURIComponent(lessonId)}/position`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ positionSeconds: seconds }),
+      }).catch(() => undefined);
+    },
+    []
+  );
 
   const currentIdx = Math.max(
     0,
@@ -121,15 +226,85 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
   const selectLesson = (lessonId: string) => {
     setSelectedLessonId(lessonId);
     setActiveLesson(course.id, lessonId);
-    setVideoPercent(0);
-    setIsPlaying(true);
+    setCurrentTimeSeconds(savedPositions[lessonId] ?? 0);
   };
 
-  const handleSaveNote = (e: React.FormEvent) => {
+  const formatTimestamp = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  const handleSaveNote = async (e: React.FormEvent, isBookmark = false) => {
     e.preventDefault();
-    if (!currentLesson || !noteInput.trim()) return;
-    addNote(course.id, currentLesson.id, currentLesson.title, noteInput);
+    if (!currentLesson) return;
+    const content = isBookmark
+      ? noteInput.trim() || `Bookmarked at ${formatTimestamp(currentTimeSeconds)}`
+      : noteInput.trim();
+    if (!content) return;
+
+    if (isDynamicCourse && /^[0-9a-fA-F]{24}$/.test(currentLesson.id)) {
+      setIsSavingNote(true);
+      try {
+        const res = await fetch("/api/v1/notes", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            courseId: course.id,
+            lessonId: currentLesson.id,
+            lessonTitle: currentLesson.title,
+            content,
+            timestampSeconds: currentTimeSeconds,
+            isBookmark,
+          }),
+        });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload?.message || "Failed to save note");
+        if (payload?.data?.note) {
+          setDbNotes((prev) => [payload.data.note, ...prev]);
+        }
+        setNoteInput("");
+        toast.success(
+          isBookmark
+            ? `Bookmarked at ${formatTimestamp(currentTimeSeconds)}`
+            : "Timestamped note saved"
+        );
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to save note");
+      } finally {
+        setIsSavingNote(false);
+      }
+      return;
+    }
+
+    addNote(course.id, currentLesson.id, currentLesson.title, content);
     setNoteInput("");
+  };
+
+  const handleDeleteNote = async (noteId: string) => {
+    if (isDynamicCourse && /^[0-9a-fA-F]{24}$/.test(noteId)) {
+      try {
+        const res = await fetch(`/api/v1/notes/${encodeURIComponent(noteId)}`, {
+          method: "DELETE",
+          credentials: "include",
+        });
+        if (!res.ok) throw new Error("Failed to delete note");
+        setDbNotes((prev) => prev.filter((n) => n.id !== noteId));
+        toast.success("Note deleted");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to delete note");
+      }
+      return;
+    }
+    deleteNote(noteId);
+  };
+
+  const handleJumpToTimestamp = (lessonId: string, seconds: number) => {
+    if (lessonId && lessonId !== selectedLessonId) {
+      selectLesson(lessonId);
+    }
+    setSeekRequest((prev) => ({ seconds, nonce: (prev?.nonce ?? 0) + 1 }));
   };
 
   const handleAskQuestion = (e: React.FormEvent) => {
@@ -139,21 +314,14 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
     setQuestionInput("");
   };
 
-  const courseNotes = notes.filter((n) => n.courseId === course.id);
+  const courseNotes = isDynamicCourse
+    ? dbNotes
+    : notes
+        .filter((n) => n.courseId === course.id)
+        .map((n) => ({ ...n, timestampSeconds: 0, isBookmark: false }));
   const courseQuestions = questions.filter((q) => q.courseId === course.id);
 
-  const sampleResources = [
-    {
-      name: `${course.slug}-starter-kit.zip`,
-      size: "4.2 MB",
-      type: "Starter Project",
-    },
-    {
-      name: `${currentLesson?.title ?? "Module"} Reference Guide.pdf`,
-      size: "1.1 MB",
-      type: "PDF Cheat Sheet",
-    },
-  ];
+  const lessonResources = currentLesson?.resources ?? [];
 
   return (
     <div className="space-y-6">
@@ -243,100 +411,33 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
             sidebarVisible ? "lg:col-span-8" : "lg:col-span-12"
           )}
         >
-          {/* Simulated Video Player */}
-          <div className="overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-[#1F2937] text-white shadow-sm">
-            <div className="relative flex aspect-video flex-col items-center justify-center bg-[#28323F] px-6 text-center">
-              <Image
-                src={course.thumbnail}
-                alt={course.title}
-                width={500}
-                height={260}
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15"
-              />
-              <div className="relative z-10 flex flex-col items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying((p) => !p)}
-                  aria-label={isPlaying ? "Pause lesson" : "Play lesson"}
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-[#6B8F71] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#587A5E]"
-                >
-                  {isPlaying ? (
-                    <Pause className="h-7 w-7" />
-                  ) : (
-                    <Play className="ml-1 h-7 w-7" />
-                  )}
-                </button>
-                <div className="space-y-1">
-                  <Badge variant="solid" className="mb-1">
-                    {currentEntry?.sectionTitle}
-                  </Badge>
-                  <p className="text-base font-semibold text-white sm:text-lg">
-                    {currentLesson?.title}
-                  </p>
-                  <p className="text-xs text-[#D1D5DB]">
-                    {isPlaying
-                      ? `Playing simulated HD lesson at ${playbackSpeed}`
-                      : "Paused · Click Play to resume lesson simulation"}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Player Controls */}
-            <div className="space-y-2 border-t border-[#374151] bg-[#1F2937] px-4 py-3">
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={videoPercent}
-                onChange={(e) => setVideoPercent(Number(e.target.value))}
-                aria-label="Lesson video progress"
-                className="h-1.5 w-full cursor-pointer accent-[#6B8F71]"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#D1D5DB]">
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setIsPlaying((p) => !p)}
-                    className="inline-flex items-center gap-1.5 font-medium text-white hover:text-[#A7C4AC]"
-                  >
-                    {isPlaying ? (
-                      <Pause className="h-3.5 w-3.5" />
-                    ) : (
-                      <Play className="h-3.5 w-3.5" />
-                    )}
-                    {isPlaying ? "Pause" : "Play"}
-                  </button>
-                  <span>
-                    {videoPercent}% · {currentLesson?.duration ?? "15:00"}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1">
-                    {(["1x", "1.25x", "1.5x"] as const).map((speed) => (
-                      <button
-                        key={speed}
-                        type="button"
-                        onClick={() => setPlaybackSpeed(speed)}
-                        className={cn(
-                          "rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium",
-                          playbackSpeed === speed
-                            ? "bg-[#6B8F71] text-white"
-                            : "text-[#D1D5DB] hover:bg-[#374151]"
-                        )}
-                      >
-                        {speed}
-                      </button>
-                    ))}
-                  </div>
-                  <span className="inline-flex items-center gap-1">
-                    <Volume2 className="h-3.5 w-3.5 text-[#6B8F71]" />
-                    Captions
-                  </span>
-                </div>
-              </div>
-            </div>
+          {/* Real Video Player */}
+          <div className="overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-[#1F2937] shadow-sm">
+            <ClassroomVideoPlayer
+              videoUrl={currentLesson?.videoUrl ?? ""}
+              videoProvider={currentLesson?.videoProvider}
+              thumbnail={course.thumbnail}
+              title={currentLesson?.title ?? course.title}
+              initialTimeSeconds={
+                currentLesson ? (savedPositions[currentLesson.id] ?? 0) : 0
+              }
+              seekRequest={seekRequest}
+              onTimeUpdate={(seconds) => {
+                setCurrentTimeSeconds(seconds);
+                if (currentLesson) {
+                  setSavedPositions((prev) => ({
+                    ...prev,
+                    [currentLesson.id]: seconds,
+                  }));
+                  persistLessonPosition(currentLesson.id, seconds);
+                }
+              }}
+              onEnded={() => {
+                if (currentLesson && !isCurrentCompleted) {
+                  void toggleLessonComplete(course.id, currentLesson.id);
+                }
+              }}
+            />
           </div>
 
           {/* Lesson Header & Navigation Controls */}
@@ -423,10 +524,14 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
                   Notes ({courseNotes.length})
                 </TabsTrigger>
                 <TabsTrigger value="resources">
-                  Resources ({sampleResources.length})
+                  Resources ({lessonResources.length})
                 </TabsTrigger>
                 <TabsTrigger value="qa">
                   Q&amp;A ({courseQuestions.length})
+                </TabsTrigger>
+                <TabsTrigger value="ai" className="inline-flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-[#6B8F71]" />
+                  AI Tutor
                 </TabsTrigger>
               </TabsList>
 
@@ -458,24 +563,45 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
               </TabsContent>
 
               <TabsContent value="notes" className="space-y-5 pt-2">
-                <form onSubmit={handleSaveNote} className="space-y-3">
+                <form onSubmit={(e) => void handleSaveNote(e, false)} className="space-y-3">
+                  <div className="flex items-center justify-between text-xs text-[#6B7280]">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#374151]">
+                      <Clock className="h-3.5 w-3.5 text-[#6B8F71]" />
+                      Current timestamp: {formatTimestamp(currentTimeSeconds)}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isSavingNote || !currentLesson}
+                      onClick={(e) => void handleSaveNote(e, true)}
+                      className="h-7 text-xs"
+                    >
+                      <Bookmark className="h-3.5 w-3.5 text-[#6B8F71]" />
+                      Bookmark {formatTimestamp(currentTimeSeconds)}
+                    </Button>
+                  </div>
                   <Textarea
                     value={noteInput}
                     onChange={(e) => setNoteInput(e.target.value)}
-                    placeholder={`Write a study note for "${currentLesson?.title}"...`}
+                    placeholder={`Write a timestamped study note for "${currentLesson?.title}"...`}
                     rows={3}
                   />
                   <div className="flex justify-end">
-                    <Button type="submit" size="sm" disabled={!noteInput.trim()}>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={isSavingNote || !noteInput.trim()}
+                    >
                       <Plus className="h-4 w-4" />
-                      Save Note
+                      Save Note at {formatTimestamp(currentTimeSeconds)}
                     </Button>
                   </div>
                 </form>
 
                 {courseNotes.length === 0 ? (
                   <p className="rounded-[8px] border border-dashed border-[#E5E7EB] p-5 text-center text-sm text-[#6B7280]">
-                    No notes yet for this course. Capture key takeaways above.
+                    No notes or bookmarks yet for this course. Capture key takeaways above.
                   </p>
                 ) : (
                   <div className="space-y-3">
@@ -484,17 +610,39 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
                         key={note.id}
                         className="flex items-start justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F9FAF9] p-4"
                       >
-                        <div>
-                          <p className="text-xs font-semibold text-[#6B8F71]">
-                            {note.lessonTitle} · {note.createdAt}
-                          </p>
-                          <p className="mt-1 text-sm text-[#1F2937]">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleJumpToTimestamp(
+                                  note.lessonId,
+                                  note.timestampSeconds || 0
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-[6px] border border-[#D5E1D7] bg-[#EEF3EE] px-2 py-0.5 text-[11px] font-semibold text-[#3B5941] hover:bg-[#DDE9DE]"
+                            >
+                              {note.isBookmark ? (
+                                <Bookmark className="h-3 w-3" />
+                              ) : (
+                                <Clock className="h-3 w-3" />
+                              )}
+                              {formatTimestamp(note.timestampSeconds || 0)}
+                            </button>
+                            <span className="text-xs font-semibold text-[#6B8F71]">
+                              {note.lessonTitle}
+                            </span>
+                            <span className="text-xs text-[#6B7280]">
+                              · {new Date(note.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <p className="text-sm text-[#1F2937]">
                             {note.content}
                           </p>
                         </div>
                         <button
                           type="button"
-                          onClick={() => deleteNote(note.id)}
+                          onClick={() => void handleDeleteNote(note.id)}
                           aria-label="Delete note"
                           className="rounded-[6px] p-1.5 text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
                         >
@@ -507,37 +655,46 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
               </TabsContent>
 
               <TabsContent value="resources" className="space-y-3 pt-2">
-                {sampleResources.map((res) => (
-                  <div
-                    key={res.name}
-                    className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F9FAF9] p-4"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#6B8F71]">
-                        <FileText className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-[#1F2937]">
-                          {res.name}
-                        </p>
-                        <p className="text-xs text-[#6B7280]">
-                          {res.type} · {res.size}
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        toast.success(`Simulated download started for ${res.name}`)
-                      }
+                {lessonResources.length === 0 ? (
+                  <p className="rounded-[8px] border border-dashed border-[#E5E7EB] p-5 text-center text-sm text-[#6B7280]">
+                    No downloadable study materials attached to this course yet.
+                  </p>
+                ) : (
+                  lessonResources.map((res, idx) => (
+                    <div
+                      key={res.id || `${res.title}-${idx}`}
+                      className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F9FAF9] p-4"
                     >
-                      <Download className="h-4 w-4" />
-                      Download
-                    </Button>
-                  </div>
-                ))}
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#6B8F71]">
+                          <FileText className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-[#1F2937]">
+                            {res.title}
+                          </p>
+                          <p className="text-xs text-[#6B7280]">
+                            {(res.fileType || "file").toUpperCase()}
+                            {res.fileSize
+                              ? ` · ${(res.fileSize / (1024 * 1024)).toFixed(2)} MB`
+                              : ""}
+                          </p>
+                        </div>
+                      </div>
+                      <Button asChild variant="outline" size="sm">
+                        <a
+                          href={res.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download
+                        >
+                          <Download className="h-4 w-4" />
+                          Download
+                        </a>
+                      </Button>
+                    </div>
+                  ))
+                )}
               </TabsContent>
 
               <TabsContent value="qa" className="space-y-5 pt-2">
@@ -599,6 +756,79 @@ export function LearningInterfaceView({ course }: LearningInterfaceViewProps) {
                     ))}
                   </div>
                 )}
+              </TabsContent>
+
+              <TabsContent value="ai" className="space-y-4 pt-2">
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    "Summarize this lesson",
+                    "Give me a real-world example",
+                    "Quiz me on this topic",
+                  ].map((quickPrompt) => (
+                    <Button
+                      key={quickPrompt}
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={isAskingAi}
+                      onClick={() => void handleAskAi(quickPrompt)}
+                      className="h-7 text-xs"
+                    >
+                      <Sparkles className="h-3 w-3 text-[#6B8F71]" />
+                      {quickPrompt}
+                    </Button>
+                  ))}
+                </div>
+
+                {aiMessages.length === 0 ? (
+                  <p className="rounded-[8px] border border-dashed border-[#E5E7EB] p-5 text-center text-sm text-[#6B7280]">
+                    Ask anything about &ldquo;{currentLesson?.title || course.title}&rdquo; and get instant help.
+                  </p>
+                ) : (
+                  <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
+                    {aiMessages.map((msg, idx) => (
+                      <div
+                        key={idx}
+                        className={cn(
+                          "rounded-[10px] border p-3.5 text-sm whitespace-pre-line",
+                          msg.role === "user"
+                            ? "ml-6 border-[#D5E1D7] bg-[#EEF3EE] text-[#1F2937]"
+                            : "mr-6 border-[#E5E7EB] bg-[#F9FAF9] text-[#374151]"
+                        )}
+                      >
+                        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#6B8F71]">
+                          {msg.role === "user" ? "You" : "AI Study Assistant"}
+                        </p>
+                        {msg.text}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleAskAi();
+                  }}
+                  className="space-y-2"
+                >
+                  <Textarea
+                    value={aiQuestion}
+                    onChange={(e) => setAiQuestion(e.target.value)}
+                    placeholder={`Ask AI Tutor about "${currentLesson?.title || course.title}"...`}
+                    rows={2}
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={isAskingAi || !aiQuestion.trim()}
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      {isAskingAi ? "Thinking..." : "Ask AI Tutor"}
+                    </Button>
+                  </div>
+                </form>
               </TabsContent>
             </Tabs>
           </div>

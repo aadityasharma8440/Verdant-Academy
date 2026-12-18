@@ -26,6 +26,16 @@ async function getPublicCourses(req, res) {
   );
 }
 
+async function getPublicInstructors(req, res) {
+  const instructors = await coursesService.getPublicInstructors();
+  return ApiResponse.success(
+    res,
+    200,
+    "Instructors retrieved successfully.",
+    { instructors }
+  );
+}
+
 async function getCourseBySlugOrId(req, res) {
   const { slugOrId } = req.params;
   const course = await coursesService.getCourseBySlugOrId(slugOrId, req.user);
@@ -188,6 +198,7 @@ async function deleteCourseAdmin(req, res) {
 
 module.exports = {
   getPublicCourses,
+  getPublicInstructors,
   getCourseBySlugOrId,
   getInstructorCourses,
   createCourse,

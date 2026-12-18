@@ -26,9 +26,21 @@ function validateProgressUpdate(data) {
   }
 }
 
+function validatePositionUpdate(data) {
+  const { positionSeconds } = data || {};
+  if (
+    typeof positionSeconds !== "number" ||
+    Number.isNaN(positionSeconds) ||
+    positionSeconds < 0
+  ) {
+    throw ApiError.badRequest("positionSeconds must be a non-negative number");
+  }
+}
+
 module.exports = {
   validateLessonId,
   validateCourseId,
   validateProgressUpdate,
+  validatePositionUpdate,
 };
 

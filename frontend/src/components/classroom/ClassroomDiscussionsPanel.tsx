@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { ConfirmationDialog } from "@/components/common/ConfirmationDialog";
 import { useAuth } from "@/providers/AuthProvider";
+import { useRealtimeStream } from "@/hooks/useRealtimeStream";
 import {
   createDiscussion,
   createDiscussionReply,
@@ -135,6 +136,14 @@ export function ClassroomDiscussionsPanel({
       setIsLoading(false);
     }
   }, [courseId]);
+
+  useRealtimeStream({
+    courseId,
+    enabled: Boolean(courseId),
+    onDiscussionUpdate: () => {
+      void reloadDiscussions();
+    },
+  });
 
   useEffect(() => {
     let active = true;

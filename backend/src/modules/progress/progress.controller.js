@@ -31,8 +31,26 @@ const updateLessonProgress = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, 200, "Lesson progress updated successfully", result);
 });
 
+/**
+ * Update video playback position for a lesson
+ * PUT /api/v1/progress/lesson/:lessonId/position
+ */
+const updateLessonPosition = asyncHandler(async (req, res) => {
+  progressValidation.validateLessonId(req.params.lessonId);
+  progressValidation.validatePositionUpdate(req.body);
+
+  const result = await progressService.updateLessonPosition(
+    req.user._id,
+    req.params.lessonId,
+    req.body.positionSeconds
+  );
+
+  return ApiResponse.success(res, 200, "Lesson playback position saved", result);
+});
+
 module.exports = {
   getCourseProgress,
   updateLessonProgress,
+  updateLessonPosition,
 };
 

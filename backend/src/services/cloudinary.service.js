@@ -52,7 +52,6 @@ class CloudinaryService {
         {
           folder,
           resource_type: "image",
-          allowed_formats: ["jpg", "jpeg", "png", "webp", "gif"],
           ...options,
         },
         (error, result) => {

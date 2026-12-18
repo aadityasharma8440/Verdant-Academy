@@ -12,6 +12,7 @@ import {
   PlayCircle,
   Plus,
   RefreshCw,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -154,11 +155,73 @@ export function ClassroomQuizzesPanel({
   const [qRandOptions, setQRandOptions] = useState(false);
   const [qShowResults, setQShowResults] = useState(true);
   const [qShowCorrect, setQShowCorrect] = useState(true);
+  const [qIsCertificateExam, setQIsCertificateExam] = useState(false);
   const [qStatus, setQStatus] = useState<ClassroomContentStatus>("published");
   const [qQuestions, setQQuestions] = useState<DraftQuestion[]>([
     makeEmptyQuestion("mcq"),
   ]);
   const [savingQuiz, setSavingQuiz] = useState(false);
+  const [generatingAiQuiz, setGeneratingAiQuiz] = useState(false);
+  const [aiPanelOpen, setAiPanelOpen] = useState(false);
+  const [aiCount, setAiCount] = useState("5");
+  const [aiDifficulty, setAiDifficulty] = useState<
+    "easy" | "easy_to_medium" | "medium" | "medium_to_hard" | "hard"
+  >("easy_to_medium");
+  const [aiTopic, setAiTopic] = useState("");
+
+  const handleGenerateAiQuestions = async () => {
+    const topic = aiTopic.trim() || qTitle.trim() || qDesc.trim();
+    if (!topic) {
+      setFeedback({
+        type: "error",
+        message: "Enter a quiz title or AI topic first so AI can generate relevant questions.",
+      });
+      return;
+    }
+    const parsedCount = Math.min(100, Math.max(1, Math.floor(Number(aiCount) || 5)));
+    setGeneratingAiQuiz(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/v1/ai/generate-quiz", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courseTitle: "Course",
+          topic,
+          lessonDescription: qDesc.trim(),
+          count: parsedCount,
+          difficulty: aiDifficulty,
+        }),
+      });
+      const payload = await res.json();
+      if (!res.ok) {
+        throw new Error(payload?.message || "Failed to generate AI questions.");
+      }
+      const generated = payload?.data?.questions;
+      if (Array.isArray(generated) && generated.length > 0) {
+        setQQuestions((prev) => {
+          const nonEmpty = prev.filter((q) => q.questionText.trim().length > 0);
+          return [...nonEmpty, ...generated];
+        });
+        setAiPanelOpen(false);
+        setFeedback({
+          type: "success",
+          message:
+            payload?.data?.provider === "gemini"
+              ? `Generated ${generated.length} questions with Gemini AI.`
+              : `Generated ${generated.length} draft questions (configure GEMINI_API_KEY in backend/.env for live Gemini AI).`,
+        });
+      }
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err instanceof Error ? err.message : "AI generation failed.",
+      });
+    } finally {
+      setGeneratingAiQuiz(false);
+    }
+  };
 
   // Manager: Delete confirmation
   const [deleteTarget, setDeleteTarget] =
@@ -226,6 +289,7 @@ export function ClassroomQuizzesPanel({
     setQRandOptions(false);
     setQShowResults(true);
     setQShowCorrect(true);
+    setQIsCertificateExam(false);
     setQStatus("published");
     setQQuestions([makeEmptyQuestion("mcq")]);
     setQuizModalOpen(true);
@@ -247,6 +311,7 @@ export function ClassroomQuizzesPanel({
     setQRandOptions(Boolean(quiz.randomizeOptions));
     setQShowResults(quiz.showResultsImmediately);
     setQShowCorrect(quiz.showCorrectAnswers);
+    setQIsCertificateExam(Boolean(quiz.isCertificateExam));
     setQStatus(quiz.status);
     setQQuestions(
       (quiz.questions || []).length > 0
@@ -288,6 +353,7 @@ export function ClassroomQuizzesPanel({
         randomizeOptions: qRandOptions,
         showResultsImmediately: qShowResults,
         showCorrectAnswers: qShowCorrect,
+        isCertificateExam: qIsCertificateExam,
         status: qStatus,
         questions: qQuestions,
       };
@@ -545,6 +611,11 @@ export function ClassroomQuizzesPanel({
                     <Badge variant="outline">{quiz.questionCount} Questions</Badge>
                     <Badge variant="outline">{quiz.totalMarks} Marks</Badge>
                     <Badge variant="outline">{quiz.durationMinutes} min</Badge>
+                    {quiz.isCertificateExam && (
+                      <Badge className="bg-[#EEF3EE] text-[#2F4835] hover:bg-[#EEF3EE]">
+                        Certificate Exam
+                      </Badge>
+                    )}
                     {quiz.negativeMarkingEnabled && (
                       <Badge className="bg-amber-50 text-amber-800 hover:bg-amber-50">
                         -{quiz.negativeMarksPerWrong} Negative Marking
@@ -873,6 +944,13 @@ export function ClassroomQuizzesPanel({
                 />
                 Show Correct Answers After Submit
               </label>
+              <label className="flex cursor-pointer items-center gap-2">
+                <Checkbox
+                  checked={qIsCertificateExam}
+                  onCheckedChange={(c) => setQIsCertificateExam(Boolean(c))}
+                />
+                Use as Certificate Assessment Exam (70% pass)
+              </label>
             </div>
 
             {/* Question Builder */}
@@ -918,8 +996,109 @@ export function ClassroomQuizzesPanel({
                   >
                     + Multi-Select
                   </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={generatingAiQuiz}
+                    onClick={() => {
+                      if (!aiPanelOpen && !aiTopic.trim()) {
+                        setAiTopic(qTitle.trim());
+                      }
+                      setAiPanelOpen((open) => !open);
+                    }}
+                    className="border-[#D5E1D7] bg-[#EEF3EE] text-[#3B5941] hover:bg-[#DDE9DE]"
+                  >
+                    <Sparkles className="mr-1 h-3.5 w-3.5 text-[#6B8F71]" />
+                    {generatingAiQuiz ? "Generating..." : "AI Generate"}
+                  </Button>
                 </div>
               </div>
+
+              {aiPanelOpen && (
+                <div className="space-y-3 rounded-xl border border-[#D5E1D7] bg-[#F9FAF9] p-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[#2F4835]">
+                      Configure AI Quiz Generator
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setAiPanelOpen(false)}
+                      className="text-xs text-[#6B7280] hover:text-[#1F2937]"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="ai-topic" className="text-xs">
+                        Topic / Focus
+                      </Label>
+                      <Input
+                        id="ai-topic"
+                        value={aiTopic}
+                        onChange={(e) => setAiTopic(e.target.value)}
+                        placeholder={qTitle.trim() || "e.g. Python Loops & Functions"}
+                        className="h-9 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="ai-count" className="text-xs">
+                        Number of Questions (1–100)
+                      </Label>
+                      <Input
+                        id="ai-count"
+                        type="number"
+                        min={1}
+                        max={100}
+                        value={aiCount}
+                        onChange={(e) => setAiCount(e.target.value)}
+                        className="h-9 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="ai-difficulty" className="text-xs">
+                        Difficulty Level
+                      </Label>
+                      <select
+                        id="ai-difficulty"
+                        value={aiDifficulty}
+                        onChange={(e) =>
+                          setAiDifficulty(
+                            e.target.value as
+                              | "easy"
+                              | "easy_to_medium"
+                              | "medium"
+                              | "medium_to_hard"
+                              | "hard"
+                          )
+                        }
+                        className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs text-[#1F2937]"
+                      >
+                        <option value="easy">Easy</option>
+                        <option value="easy_to_medium">Easy to Medium</option>
+                        <option value="medium">Medium</option>
+                        <option value="medium_to_hard">Medium to Hard</option>
+                        <option value="hard">Hard</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={generatingAiQuiz}
+                      onClick={() => void handleGenerateAiQuestions()}
+                      className="bg-[#6B8F71] text-white hover:bg-[#58785E]"
+                    >
+                      <Sparkles className="mr-1 h-3.5 w-3.5" />
+                      {generatingAiQuiz
+                        ? "Generating..."
+                        : `Generate ${Math.min(100, Math.max(1, Math.floor(Number(aiCount) || 5)))} Questions`}
+                    </Button>
+                  </div>
+                </div>
+              )}
 
               {qQuestions.map((q, qIdx) => (
                 <div

@@ -103,6 +103,10 @@ export function InstructorCoursesView() {
   }, []);
 
   const allCourses = useMemo(() => {
+    // When backend courses have loaded (even if empty), show strictly the current instructor's courses
+    if (!isLoading && !error) {
+      return courses;
+    }
     const map = new Map<string, InstructorCourseRecord>();
     for (const c of courses) {
       if (c && c.id) map.set(c.id, c);
@@ -113,7 +117,7 @@ export function InstructorCoursesView() {
       }
     }
     return Array.from(map.values());
-  }, [courses, providerCourses]);
+  }, [courses, providerCourses, isLoading, error]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

@@ -4,6 +4,8 @@ import { CategoriesDirectoryClient } from "@/components/landing/categories/Categ
 import { Badge } from "@/components/ui/badge";
 import { getAllCategoriesAsync } from "@/lib/services/category.service";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Learning Categories",
   description:

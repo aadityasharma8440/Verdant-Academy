@@ -453,6 +453,7 @@ export interface ClassroomQuizSummary {
   randomizeOptions?: boolean;
   showResultsImmediately: boolean;
   showCorrectAnswers: boolean;
+  isCertificateExam?: boolean;
   status: ClassroomContentStatus;
   availabilityState: QuizAvailabilityState;
   deadlineReminderSentAt?: string | null;
@@ -548,6 +549,7 @@ export interface CreateQuizPayload {
   randomizeOptions?: boolean;
   showResultsImmediately?: boolean;
   showCorrectAnswers?: boolean;
+  isCertificateExam?: boolean;
   status?: ClassroomContentStatus;
   questions: Array<{
     id?: string;

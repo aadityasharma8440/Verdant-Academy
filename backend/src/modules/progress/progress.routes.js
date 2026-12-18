@@ -11,6 +11,7 @@ router.use(authenticate, authorize(USER_ROLES.STUDENT, USER_ROLES.ADMIN));
 
 router.get("/course/:courseId", progressController.getCourseProgress);
 router.post("/lesson/:lessonId", progressController.updateLessonProgress);
+router.put("/lesson/:lessonId/position", progressController.updateLessonPosition);
 
 module.exports = router;
 

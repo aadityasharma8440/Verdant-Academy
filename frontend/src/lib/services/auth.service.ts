@@ -115,9 +115,11 @@ export async function loginApi(options: {
   password: string;
   expectedRole?: UserRole;
 }): Promise<{
-  user: DemoUser;
+  user: DemoUser | null;
   mustChangePassword: boolean;
   requiresEmailVerification: boolean;
+  email?: string;
+  role?: UserRole;
 }> {
   const res = await fetch("/api/v1/auth/login", {
     method: "POST",
@@ -131,20 +133,62 @@ export async function loginApi(options: {
   });
 
   const data = await parseApiResponse<{
-    user: Record<string, unknown>;
+    user: Record<string, unknown> | null;
     mustChangePassword: boolean;
     requiresEmailVerification?: boolean;
+    email?: string;
+    role?: UserRole;
   }>(res);
 
-  const user = normalizeBackendUser(data.user);
+  if (data.requiresEmailVerification && !data.user) {
+    return {
+      user: null,
+      mustChangePassword: Boolean(data.mustChangePassword),
+      requiresEmailVerification: true,
+      email: data.email || options.email.trim(),
+      role: data.role,
+    };
+  }
+
+  const user = normalizeBackendUser(data.user || {});
   const mustChangePassword = Boolean(data.mustChangePassword ?? user.mustChangePassword);
   const requiresEmailVerification = Boolean(
-    data.requiresEmailVerification ?? (!user.emailVerified && user.role === "student")
+    data.requiresEmailVerification ??
+      (!user.emailVerified && (user.role === "student" || user.role === "instructor"))
   );
   user.mustChangePassword = mustChangePassword;
 
   setClientSessionCookie(user);
   return { user, mustChangePassword, requiresEmailVerification };
+}
+
+export async function verifyOtpApi(options: {
+  email: string;
+  otp: string;
+}): Promise<{
+  user: DemoUser;
+  mustChangePassword: boolean;
+}> {
+  const res = await fetch("/api/v1/auth/verify-otp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({
+      email: options.email.trim(),
+      otp: options.otp.trim(),
+    }),
+  });
+
+  const data = await parseApiResponse<{
+    user: Record<string, unknown>;
+    mustChangePassword: boolean;
+  }>(res);
+
+  const user = normalizeBackendUser(data.user);
+  const mustChangePassword = Boolean(data.mustChangePassword ?? user.mustChangePassword);
+  user.mustChangePassword = mustChangePassword;
+  setClientSessionCookie(user);
+  return { user, mustChangePassword };
 }
 
 /**

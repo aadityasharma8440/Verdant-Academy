@@ -7,6 +7,7 @@ import { BookOpen, Clock, Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RatingStars } from "@/components/common/RatingStars";
+import { Tilt3DCard } from "@/components/common/animations/Tilt3DCard";
 import { useStore } from "@/context/StoreContext";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { calculateDiscount, cn } from "@/lib/utils";
@@ -30,12 +31,13 @@ export function CourseCard({ course, className }: CourseCardProps) {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <article
-      className={cn(
-        "group flex flex-col overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-white shadow-[0_1px_3px_rgba(31,41,55,0.04)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-[#D5E1D7] hover:shadow-[0_10px_25px_rgba(31,41,55,0.08)]",
-        className
-      )}
-    >
+    <Tilt3DCard maxTilt={3.5}>
+      <article
+        className={cn(
+          "group flex h-full flex-col overflow-hidden rounded-[16px] border border-[#E5E7EB] bg-white shadow-[0_8px_24px_-10px_rgba(31,41,55,0.08)] transition-all duration-300 ease-out hover:border-[#D5E1D7] hover:shadow-[0_22px_45px_-14px_rgba(47,72,53,0.18)]",
+          className
+        )}
+      >
       {/* Thumbnail */}
       <div className="relative aspect-[16/9] overflow-hidden border-b border-[#E5E7EB] bg-[#F9FAF9]">
         <Link href={`/courses/${course.slug}`} className="block h-full w-full">
@@ -172,7 +174,8 @@ export function CourseCard({ course, className }: CourseCardProps) {
           </div>
         </div>
       </div>
-    </article>
+      </article>
+    </Tilt3DCard>
   );
 }
 

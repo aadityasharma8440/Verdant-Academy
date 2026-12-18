@@ -86,7 +86,39 @@ const deleteMedia = asyncHandler(async (req, res) => {
   );
 });
 
+const listUploads = asyncHandler(async (req, res) => {
+  const result = await uploadsService.listUploads(req.user, {
+    resourceType: req.query.resourceType,
+    page: req.query.page,
+    limit: req.query.limit,
+  });
+
+  return ApiResponse.success(
+    res,
+    200,
+    "Uploads retrieved successfully",
+    result
+  );
+});
+
+const attachVideoToLesson = asyncHandler(async (req, res) => {
+  const { uploadId, lessonId } = req.body;
+  const result = await uploadsService.attachVideoToLesson(
+    { uploadId, lessonId },
+    req.user
+  );
+
+  return ApiResponse.success(
+    res,
+    200,
+    "Video attached to lesson successfully",
+    result
+  );
+});
+
 module.exports = {
+  listUploads,
+  attachVideoToLesson,
   uploadImage,
   uploadResource,
   uploadVideo,

@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const crypto = require("crypto");
 const User = require("../../models/User.model");
 const Session = require("../../models/Session.model");
 const PasswordReset = require("../../models/PasswordReset.model");
@@ -47,11 +48,15 @@ async function issueEmailVerification(user) {
 
   const rawToken = generateOpaqueToken(32);
   const tokenHash = hashToken(rawToken);
+  const otpCode = String(crypto.randomInt(100000, 1000000));
+  const otpHash = hashToken(otpCode);
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours TTL
 
   await EmailVerification.create({
     userId: user._id,
     tokenHash,
+    otpHash,
+    attempts: 0,
     expiresAt,
     isUsed: false,
   });
@@ -64,13 +69,14 @@ async function issueEmailVerification(user) {
       to: user.email,
       name: user.name,
       verificationUrl,
+      otpCode,
       expiresHours: 24,
     });
   } catch (err) {
     // Logged by emailService, safely handled
   }
 
-  return { rawToken, expiresAt };
+  return { rawToken, otpCode, expiresAt };
 }
 
 /**
@@ -176,6 +182,23 @@ async function login({
     );
   }
 
+  // Enforce real-email verification via OTP/link for Students and Instructors
+  if (
+    [USER_ROLES.STUDENT, USER_ROLES.INSTRUCTOR].includes(user.role) &&
+    user.isEmailVerified !== true
+  ) {
+    await issueEmailVerification(user);
+    return {
+      user: null,
+      sessionToken: null,
+      expiresAt: null,
+      mustChangePassword: Boolean(user.mustChangePassword),
+      requiresEmailVerification: true,
+      email: user.email,
+      role: user.role,
+    };
+  }
+
   const { rawSessionToken, expiresAt } = await createSession(
     user._id,
     ipAddress,
@@ -187,7 +210,7 @@ async function login({
     sessionToken: rawSessionToken,
     expiresAt,
     mustChangePassword: Boolean(user.mustChangePassword),
-    requiresEmailVerification: user.role === USER_ROLES.STUDENT && user.isEmailVerified === false,
+    requiresEmailVerification: false,
   };
 }
 
@@ -258,49 +281,54 @@ async function changePassword(user, currentPassword, newPassword, currentSession
  */
 async function forgotPassword(email, ipAddress = "") {
   const normalizedEmail = (email || "").toLowerCase().trim();
-  const user = await User.findOne({
-    email: normalizedEmail,
-    status: ACCOUNT_STATUS.ACTIVE,
-  });
+  const user = await User.findOne({ email: normalizedEmail });
 
-  if (user) {
-    // Invalidate any previous unused reset tokens
-    await PasswordReset.updateMany(
-      { userId: user._id, isUsed: false },
-      { isUsed: true }
+  if (!user) {
+    throw ApiError.notFound(
+      "No account found with this email address. Please check your email or register first."
     );
-
-    const rawResetToken = generateOpaqueToken(32);
-    const tokenHash = hashToken(rawResetToken);
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes TTL
-
-    await PasswordReset.create({
-      userId: user._id,
-      tokenHash,
-      expiresAt,
-      isUsed: false,
-      ipAddress,
-    });
-
-    const resetUrl = `${env.FRONTEND_URL}/reset-password?token=${rawResetToken}`;
-
-    // Dispatch password reset email safely via Resend
-    try {
-      await emailService.sendPasswordResetEmail({
-        to: user.email,
-        name: user.name,
-        resetUrl,
-        expiresMinutes: 15,
-      });
-    } catch (err) {
-      // Logged in emailService, safely handled
-    }
   }
 
-  // Always return a generic response to prevent email enumeration
+  if (user.status !== ACCOUNT_STATUS.ACTIVE) {
+    throw ApiError.forbidden(
+      "This account is currently suspended or deactivated. Please contact support."
+    );
+  }
+
+  // Invalidate any previous unused reset tokens
+  await PasswordReset.updateMany(
+    { userId: user._id, isUsed: false },
+    { isUsed: true }
+  );
+
+  const rawResetToken = generateOpaqueToken(32);
+  const tokenHash = hashToken(rawResetToken);
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes TTL
+
+  await PasswordReset.create({
+    userId: user._id,
+    tokenHash,
+    expiresAt,
+    isUsed: false,
+    ipAddress,
+  });
+
+  const resetUrl = `${env.FRONTEND_URL}/reset-password?token=${rawResetToken}`;
+
+  // Dispatch password reset email safely via Resend
+  try {
+    await emailService.sendPasswordResetEmail({
+      to: user.email,
+      name: user.name,
+      resetUrl,
+      expiresMinutes: 15,
+    });
+  } catch (err) {
+    // Logged in emailService, safely handled
+  }
+
   return {
-    message:
-      "If an account with that email exists, password reset instructions have been sent.",
+    message: "Password reset link has been sent to your registered email address.",
   };
 }
 
@@ -467,6 +495,65 @@ async function verifyEmail(token) {
 }
 
 /**
+ * Verify user email using 6-digit OTP and issue an active login session
+ */
+async function verifyEmailOtp({ email, otp, ipAddress = "", userAgent = "" }) {
+  const normalizedEmail = (email || "").toLowerCase().trim();
+  const cleanOtp = (otp || "").trim();
+
+  if (!normalizedEmail || !/^\d{6}$/.test(cleanOtp)) {
+    throw ApiError.badRequest("Valid email and 6-digit OTP are required.");
+  }
+
+  const user = await User.findOne({ email: normalizedEmail });
+  if (!user) {
+    throw ApiError.badRequest("Invalid or expired verification OTP.");
+  }
+
+  const record = await EmailVerification.findOne({
+    userId: user._id,
+    isUsed: false,
+    expiresAt: { $gt: new Date() },
+  }).sort({ createdAt: -1 });
+
+  if (!record || !record.otpHash) {
+    throw ApiError.badRequest("Verification OTP expired. Please request a new OTP.");
+  }
+
+  if (record.attempts >= 5) {
+    record.isUsed = true;
+    await record.save();
+    throw ApiError.badRequest("Too many invalid OTP attempts. Please request a new OTP.");
+  }
+
+  if (record.otpHash !== hashToken(cleanOtp)) {
+    record.attempts += 1;
+    await record.save();
+    throw ApiError.badRequest("Incorrect OTP code. Please check your email and try again.");
+  }
+
+  user.isEmailVerified = true;
+  user.emailVerifiedAt = new Date();
+  await user.save();
+
+  record.isUsed = true;
+  await record.save();
+
+  const { rawSessionToken, expiresAt } = await createSession(
+    user._id,
+    ipAddress,
+    userAgent
+  );
+
+  return {
+    user,
+    sessionToken: rawSessionToken,
+    expiresAt,
+    mustChangePassword: Boolean(user.mustChangePassword),
+  };
+}
+
+/**
  * Resend email verification link for an unverified account
  */
 async function resendVerificationEmail(email) {
@@ -538,6 +625,7 @@ module.exports = {
   forgotPassword,
   resetPassword,
   verifyEmail,
+  verifyEmailOtp,
   resendVerificationEmail,
   issueEmailVerification,
   createSession,

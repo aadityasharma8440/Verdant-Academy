@@ -58,6 +58,8 @@ export function AdminLoginForm() {
         rememberMe: values.rememberMe,
       });
 
+      if (!loggedUser) return;
+
       if (loggedUser.role === "admin") {
         const dest =
           from && from.startsWith("/admin") && from !== "/admin/login"

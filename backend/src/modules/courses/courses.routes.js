@@ -21,6 +21,7 @@ const router = express.Router();
  * 1. Public Courses Catalog
  */
 router.get("/", asyncHandler(coursesController.getPublicCourses));
+router.get("/instructors/public", asyncHandler(coursesController.getPublicInstructors));
 
 /**
  * 2. Instructor Specific Endpoints (Must be declared before :slugOrId)

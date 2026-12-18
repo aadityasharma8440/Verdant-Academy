@@ -17,6 +17,8 @@ import {
   notificationService,
   type NotificationItem,
 } from "@/lib/services/dashboard.service";
+import { useRealtimeStream } from "@/hooks/useRealtimeStream";
+import { toast } from "sonner";
 
 interface NotificationDropdownProps {
   allNotificationsHref?: string;
@@ -42,6 +44,22 @@ export function NotificationDropdown({
       setUnreadCount(localUnread);
     }
   }, [fallbackNotifications]);
+
+  useRealtimeStream({
+    onNotification: (incoming) => {
+      const item = incoming as unknown as NotificationItem;
+      setLiveNotifications((prev) => {
+        const current = prev || [];
+        const id = item._id || item.id;
+        if (id && current.some((n) => (n._id || n.id) === id)) return current;
+        return [item, ...current].slice(0, 10);
+      });
+      setUnreadCount((c) => c + 1);
+      if (item.title) {
+        toast.info(item.title, { description: item.message || undefined });
+      }
+    },
+  });
 
   useEffect(() => {
     let active = true;

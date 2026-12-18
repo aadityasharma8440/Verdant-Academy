@@ -14,6 +14,18 @@ const router = express.Router();
 router.use(requireRoleOr404(USER_ROLES.ADMIN, USER_ROLES.INSTRUCTOR));
 
 /**
+ * GET /api/v1/uploads
+ * List uploaded media assets owned by the instructor (or all for admin)
+ */
+router.get("/", uploadsController.listUploads);
+
+/**
+ * POST /api/v1/uploads/attach-video
+ * Securely attach an existing uploaded video to a lesson
+ */
+router.post("/attach-video", uploadsController.attachVideoToLesson);
+
+/**
  * POST /api/v1/uploads/image
  * Upload image asset (thumbnails, avatars, course pictures)
  */

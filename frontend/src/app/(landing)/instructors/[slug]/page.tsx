@@ -15,8 +15,8 @@ import { RatingStars } from "@/components/common/RatingStars";
 import { Badge } from "@/components/ui/badge";
 import { CourseCard } from "@/components/landing/courses/CourseCard";
 import {
-  getAllInstructors,
-  getInstructorBySlug,
+  getAllInstructorsAsync,
+  getInstructorBySlugAsync,
 } from "@/lib/services/instructor.service";
 import { getCoursesByInstructor } from "@/lib/services/course.service";
 import { getReviewsByInstructorSlug } from "@/data/reviews";
@@ -25,13 +25,16 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
-  return getAllInstructors().map((inst) => ({ slug: inst.slug }));
+  const all = await getAllInstructorsAsync();
+  return all.map((inst) => ({ slug: inst.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const instructor = getInstructorBySlug(slug);
+  const instructor = await getInstructorBySlugAsync(slug);
   if (!instructor) return { title: "Instructor Not Found" };
 
   return {
@@ -47,7 +50,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function InstructorProfilePage({ params }: PageProps) {
   const { slug } = await params;
-  const instructor = getInstructorBySlug(slug);
+  const instructor = await getInstructorBySlugAsync(slug);
   if (!instructor) notFound();
 
   const courses = getCoursesByInstructor(instructor.slug);

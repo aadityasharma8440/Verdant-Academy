@@ -2,6 +2,14 @@ export type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 
 export type CourseStatus = "Published" | "Draft" | "Pending Approval" | "Rejected" | "Expired";
 
+export interface LessonResource {
+  id?: string;
+  title: string;
+  url: string;
+  fileType?: string;
+  fileSize?: number;
+}
+
 export interface Lesson {
   id: string;
   title: string;
@@ -9,6 +17,9 @@ export interface Lesson {
   durationMinutes: number;
   isFreePreview: boolean;
   description: string;
+  videoUrl?: string;
+  videoProvider?: "cloudinary" | "youtube" | "vimeo" | "custom" | "none";
+  resources?: LessonResource[];
 }
 
 export interface CurriculumSection {

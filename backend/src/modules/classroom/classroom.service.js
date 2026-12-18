@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Course = require("../../models/Course.model");
 const Lesson = require("../../models/Lesson.model");
+const Upload = require("../../models/Upload.model");
 const Enrollment = require("../../models/Enrollment.model");
 const ClassroomPost = require("../../models/ClassroomPost.model");
 const StudyMaterial = require("../../models/StudyMaterial.model");
@@ -102,6 +103,7 @@ function mapRecordedClass(lesson) {
     videoPublicId: lesson.videoPublicId || "",
     duration: lesson.duration || "10m",
     durationMinutes: lesson.durationMinutes || 10,
+    order: typeof lesson.order === "number" ? lesson.order : 0,
     recordedAt: lesson.recordedAt || lesson.createdAt,
     status,
     isPublished: status === "published",
@@ -201,7 +203,7 @@ async function getCourseClassroom(courseIdOrSlug, user) {
   }
 
   const [lessons, posts, materials] = await Promise.all([
-    Lesson.find(lessonQuery).sort({ recordedAt: -1, createdAt: -1 }).lean(),
+    Lesson.find(lessonQuery).sort({ order: 1, recordedAt: 1, createdAt: 1 }).lean(),
     ClassroomPost.find(postQuery)
       .populate("author", "name email avatar role")
       .sort({ isImportant: -1, publishDate: -1, createdAt: -1 })
@@ -276,6 +278,30 @@ async function getCourseClassroom(courseIdOrSlug, user) {
 /**
  * Recorded Classes CRUD (Reuses Lesson model)
  */
+async function syncUploadAssociation(courseId, lessonId, videoPublicId, user) {
+  const publicId = typeof videoPublicId === "string" ? videoPublicId.trim() : "";
+  if (!publicId) return;
+
+  const upload = await Upload.findOne({ publicId });
+  if (!upload) return;
+
+  const isOwner =
+    upload.uploadedBy &&
+    user &&
+    user._id &&
+    upload.uploadedBy.toString() === user._id.toString();
+  const isAdmin = user && user.role === USER_ROLES.ADMIN;
+  if (!isOwner && !isAdmin) return;
+
+  if (upload.lesson && upload.lesson.toString() !== lessonId.toString()) {
+    return;
+  }
+
+  upload.course = courseId;
+  upload.lesson = lessonId;
+  await upload.save();
+}
+
 async function createRecordedClass(courseIdOrSlug, data, user) {
   const course = await resolveCourse(courseIdOrSlug);
   assertCourseManager(course, user);
@@ -310,6 +336,7 @@ async function createRecordedClass(courseIdOrSlug, data, user) {
     createdBy: user._id,
   });
 
+  await syncUploadAssociation(course._id, lesson._id, lesson.videoPublicId, user);
   await lessonsService.syncCourseCurriculum(course._id);
   return mapRecordedClass(lesson);
 }
@@ -348,6 +375,7 @@ async function updateRecordedClass(courseIdOrSlug, lessonId, data, user) {
   }
 
   await lesson.save();
+  await syncUploadAssociation(course._id, lesson._id, lesson.videoPublicId, user);
   await lessonsService.syncCourseCurriculum(course._id);
   return mapRecordedClass(lesson);
 }

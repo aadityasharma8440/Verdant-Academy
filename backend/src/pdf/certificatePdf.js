@@ -1,3 +1,5 @@
+const env = require("../config/env.config");
+
 /**
  * Verdant Academy - Certificate PDF Generator
  * Pure Node.js Standards-compliant PDF-1.4 Generator
@@ -36,6 +38,10 @@ function generateCertificatePdfBuffer({
 
   // Landscape letter dimensions: 792 x 612 points
   // Content stream instructions:
+  const safeVerifyUrl = escapePdfText(
+    `${env.FRONTEND_URL.replace(/\/$/, "")}/verify/${certificateNumber}`
+  );
+
   const contentStream = `
 q
 0.09 0.40 0.27 rg
@@ -120,6 +126,13 @@ BT
 0.45 0.45 0.45 rg
 265 80 Td
 (Verified Credential ID: ${safeCertNum}) Tj
+ET
+
+BT
+/F2 9 Tf
+0.42 0.56 0.44 rg
+195 62 Td
+(Verify online: ${safeVerifyUrl}) Tj
 ET
 
 Q

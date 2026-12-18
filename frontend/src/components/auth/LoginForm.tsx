@@ -26,6 +26,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { useAuth } from "@/providers/AuthProvider";
+import { resendVerificationApi } from "@/lib/services/auth.service";
 import { loginSchema, type LoginFormValues } from "@/validations";
 import { cn } from "@/lib/utils";
 
@@ -44,8 +45,12 @@ export function LoginForm() {
   const activeRole: PortalRole = selectedRole ?? initialRole;
   const [submitting, setSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [otpEmail, setOtpEmail] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [rememberForOtp, setRememberForOtp] = useState(true);
+  const [resendingOtp, setResendingOtp] = useState(false);
 
-  const { user, loginWithCredentials, logoutDemo } = useAuth();
+  const { user, loginWithCredentials, verifyOtpWithEmail, logoutDemo } = useAuth();
 
   const {
     register,
@@ -77,6 +82,13 @@ export function LoginForm() {
         rememberMe: values.rememberMe,
       });
 
+      if (!loggedUser) {
+        setOtpEmail(values.email.trim());
+        setRememberForOtp(Boolean(values.rememberMe));
+        setOtpCode("");
+        return;
+      }
+
       const studentDest =
         fromParam && !fromParam.includes("/login")
           ? fromParam
@@ -87,13 +99,6 @@ export function LoginForm() {
           : "/instructor/dashboard";
 
       if (loggedUser.role === "student") {
-        if (!loggedUser.emailVerified) {
-          toast.info("Please verify your email address to access your dashboard.");
-          router.push(
-            `/verify-email?email=${encodeURIComponent(loggedUser.email)}`
-          );
-          return;
-        }
         router.push(studentDest);
       } else if (loggedUser.role === "instructor") {
         if (loggedUser.mustChangePassword) {
@@ -203,6 +208,122 @@ export function LoginForm() {
           <Button asChild variant="outline">
             <Link href="/">Back to Website</Link>
           </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpEmail || otpCode.trim().length !== 6) return;
+    setSubmitting(true);
+    setAuthError(null);
+    try {
+      const verifiedUser = await verifyOtpWithEmail({
+        email: otpEmail,
+        otp: otpCode.trim(),
+        rememberMe: rememberForOtp,
+      });
+      const studentDest =
+        fromParam && !fromParam.includes("/login") ? fromParam : "/student/dashboard";
+      const instructorDest =
+        fromParam && !fromParam.includes("/login") ? fromParam : "/instructor/dashboard";
+      if (verifiedUser.role === "student") {
+        router.push(studentDest);
+      } else if (verifiedUser.role === "instructor") {
+        router.push(
+          verifiedUser.mustChangePassword ? "/instructor/change-password" : instructorDest
+        );
+      } else {
+        router.push("/admin/dashboard");
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Invalid OTP code.";
+      setAuthError(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!otpEmail || resendingOtp) return;
+    setResendingOtp(true);
+    try {
+      await resendVerificationApi(otpEmail);
+      toast.success(`New 6-digit OTP sent to ${otpEmail}`);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to resend OTP.");
+    } finally {
+      setResendingOtp(false);
+    }
+  };
+
+  if (otpEmail && !user) {
+    return (
+      <div className="space-y-5 rounded-[16px] border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-xs">
+        <div className="space-y-1.5">
+          <Badge variant="outline" className="border-[#D5E1D7] bg-[#EEF3EE] text-[#3B5941]">
+            Email Verification Required
+          </Badge>
+          <h2 className="text-xl font-bold text-[#1F2937]">
+            Enter 6-Digit Email OTP
+          </h2>
+          <p className="text-sm text-[#6B7280]">
+            We sent a 6-digit verification code to{" "}
+            <strong className="text-[#1F2937]">{otpEmail}</strong>. Enter it below to verify your real email and sign in.
+          </p>
+        </div>
+
+        {authError && (
+          <div className="flex items-start gap-2.5 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{authError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleVerifyOtp} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="login-otp">6-Digit OTP</Label>
+            <Input
+              id="login-otp"
+              inputMode="numeric"
+              maxLength={6}
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="123456"
+              className="text-center font-mono text-lg tracking-[0.4em]"
+              autoFocus
+            />
+          </div>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={submitting || otpCode.length !== 6}
+          >
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+            Verify OTP &amp; Sign In
+          </Button>
+        </form>
+
+        <div className="flex items-center justify-between pt-1 text-xs">
+          <button
+            type="button"
+            onClick={() => {
+              setOtpEmail(null);
+              setAuthError(null);
+            }}
+            className="font-medium text-[#6B7280] hover:text-[#1F2937]"
+          >
+            &larr; Back to Login
+          </button>
+          <button
+            type="button"
+            disabled={resendingOtp}
+            onClick={() => void handleResendOtp()}
+            className="font-semibold text-[#6B8F71] hover:underline disabled:opacity-50"
+          >
+            {resendingOtp ? "Sending..." : "Resend OTP"}
+          </button>
         </div>
       </div>
     );

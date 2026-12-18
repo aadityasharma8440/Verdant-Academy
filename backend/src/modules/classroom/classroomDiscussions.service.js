@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const ClassroomDiscussion = require("../../models/ClassroomDiscussion.model");
 const classroomService = require("./classroom.service");
 const notificationsService = require("../notifications/notifications.service");
+const realtimeService = require("../realtime/realtime.service");
 const ApiError = require("../../utils/apiError");
 const logger = require("../../utils/logger");
 const { USER_ROLES } = require("../../config/constants.config");
@@ -168,7 +169,13 @@ async function createDiscussion(courseIdOrSlug, data, user) {
   }
 
   const populated = await fetchPopulatedDiscussion(discussion._id);
-  return mapDiscussion(populated, user.role === USER_ROLES.ADMIN);
+  const mapped = mapDiscussion(populated, user.role === USER_ROLES.ADMIN);
+  realtimeService.emitToCourse(course._id, "discussion:update", {
+    courseId: course._id.toString(),
+    action: "discussion_created",
+    discussionId: discussion._id.toString(),
+  });
+  return mapped;
 }
 
 async function updateDiscussion(courseIdOrSlug, discussionId, data, user) {
@@ -241,7 +248,13 @@ async function updateDiscussion(courseIdOrSlug, discussionId, data, user) {
 
   await discussion.save();
   const populated = await fetchPopulatedDiscussion(discussion._id);
-  return mapDiscussion(populated, isAdmin);
+  const mapped = mapDiscussion(populated, isAdmin);
+  realtimeService.emitToCourse(course._id, "discussion:update", {
+    courseId: course._id.toString(),
+    action: "reply_created",
+    discussionId: discussion._id.toString(),
+  });
+  return mapped;
 }
 
 async function deleteDiscussion(courseIdOrSlug, discussionId, user) {
@@ -322,7 +335,13 @@ async function createReply(courseIdOrSlug, discussionId, data, user) {
   }
 
   const populated = await fetchPopulatedDiscussion(discussion._id);
-  return mapDiscussion(populated, isAdmin);
+  const mapped = mapDiscussion(populated, isAdmin);
+  realtimeService.emitToCourse(course._id, "discussion:update", {
+    courseId: course._id.toString(),
+    action: "reply_created",
+    discussionId: discussion._id.toString(),
+  });
+  return mapped;
 }
 
 async function updateReply(courseIdOrSlug, discussionId, replyId, data, user) {
@@ -376,7 +395,13 @@ async function updateReply(courseIdOrSlug, discussionId, replyId, data, user) {
 
   await discussion.save();
   const populated = await fetchPopulatedDiscussion(discussion._id);
-  return mapDiscussion(populated, isAdmin);
+  const mapped = mapDiscussion(populated, isAdmin);
+  realtimeService.emitToCourse(course._id, "discussion:update", {
+    courseId: course._id.toString(),
+    action: "reply_created",
+    discussionId: discussion._id.toString(),
+  });
+  return mapped;
 }
 
 async function deleteReply(courseIdOrSlug, discussionId, replyId, user) {
@@ -413,7 +438,13 @@ async function deleteReply(courseIdOrSlug, discussionId, replyId, user) {
   reply.deleteOne();
   await discussion.save();
   const populated = await fetchPopulatedDiscussion(discussion._id);
-  return mapDiscussion(populated, isAdmin);
+  const mapped = mapDiscussion(populated, isAdmin);
+  realtimeService.emitToCourse(course._id, "discussion:update", {
+    courseId: course._id.toString(),
+    action: "reply_created",
+    discussionId: discussion._id.toString(),
+  });
+  return mapped;
 }
 
 module.exports = {

@@ -4,6 +4,7 @@ const QuizAttempt = require("../../models/QuizAttempt.model");
 const Enrollment = require("../../models/Enrollment.model");
 const classroomService = require("./classroom.service");
 const notificationsService = require("../notifications/notifications.service");
+const certificatesService = require("../certificates/certificates.service");
 const ApiError = require("../../utils/apiError");
 const logger = require("../../utils/logger");
 
@@ -61,6 +62,7 @@ function mapQuizForManager(quiz, extra = {}) {
     randomizeOptions: Boolean(quiz.randomizeOptions),
     showResultsImmediately: quiz.showResultsImmediately !== false,
     showCorrectAnswers: quiz.showCorrectAnswers !== false,
+    isCertificateExam: Boolean(quiz.isCertificateExam),
     status: quiz.status || "draft",
     availabilityState: getQuizAvailability(quiz),
     deadlineReminderSentAt: quiz.deadlineReminderSentAt || null,
@@ -109,6 +111,7 @@ function mapQuizSummaryForStudent(quiz, attempts = []) {
     negativeMarksPerWrong: quiz.negativeMarksPerWrong || 0,
     showResultsImmediately: quiz.showResultsImmediately !== false,
     showCorrectAnswers: quiz.showCorrectAnswers !== false,
+    isCertificateExam: Boolean(quiz.isCertificateExam),
     status: quiz.status,
     availabilityState: availability,
     attemptsUsed: attempts.length,
@@ -464,6 +467,7 @@ async function createQuiz(courseIdOrSlug, data, user) {
     randomizeOptions: Boolean(data.randomizeOptions),
     showResultsImmediately: data.showResultsImmediately !== false,
     showCorrectAnswers: data.showCorrectAnswers !== false,
+    isCertificateExam: Boolean(data.isCertificateExam),
     status,
     publishedNotifiedAt: status === "published" ? new Date() : null,
   });
@@ -472,9 +476,15 @@ async function createQuiz(courseIdOrSlug, data, user) {
     try {
       await notifyEnrolledStudents({
         course,
-        title: "New Course Quiz Published",
-        message: `"${quiz.title}" (${quiz.durationMinutes} min) is now scheduled in ${course.title}.`,
-        href: `/student/classroom/${course._id}`,
+        title: quiz.isCertificateExam
+          ? "Certification Exam Published"
+          : "New Course Quiz Published",
+        message: quiz.isCertificateExam
+          ? `Certification exam "${quiz.title}" (${quiz.durationMinutes} min) is now available for ${course.title}. Complete 100% of the course and score 70%+ to earn your certificate.`
+          : `"${quiz.title}" (${quiz.durationMinutes} min) is now scheduled in ${course.title}.`,
+        href: quiz.isCertificateExam
+          ? "/student/certificates"
+          : `/student/classroom/${course._id}`,
       });
     } catch (err) {
       logger.warn(`[QUIZ] Failed to notify students on publish: ${err.message}`);
@@ -506,6 +516,7 @@ async function updateQuiz(courseIdOrSlug, quizId, data, user) {
   }
 
   const prevShowResults = quiz.showResultsImmediately;
+  const prevIsCertExam = Boolean(quiz.isCertificateExam);
 
   if (data.title !== undefined) quiz.title = data.title.trim();
   if (data.description !== undefined) quiz.description = data.description.trim();
@@ -538,6 +549,9 @@ async function updateQuiz(courseIdOrSlug, quizId, data, user) {
   if (data.showCorrectAnswers !== undefined) {
     quiz.showCorrectAnswers = Boolean(data.showCorrectAnswers);
   }
+  if (data.isCertificateExam !== undefined) {
+    quiz.isCertificateExam = Boolean(data.isCertificateExam);
+  }
 
   let shouldNotifyPublish = false;
   if (data.status !== undefined) {
@@ -554,13 +568,20 @@ async function updateQuiz(courseIdOrSlug, quizId, data, user) {
 
   await quiz.save();
 
-  if (shouldNotifyPublish) {
+  const becameCertExam = !prevIsCertExam && Boolean(quiz.isCertificateExam) && quiz.status === "published";
+  if (shouldNotifyPublish || becameCertExam) {
     try {
       await notifyEnrolledStudents({
         course,
-        title: "New Course Quiz Published",
-        message: `"${quiz.title}" (${quiz.durationMinutes} min) has been published in ${course.title}.`,
-        href: `/student/classroom/${course._id}`,
+        title: quiz.isCertificateExam
+          ? "Certification Exam Published"
+          : "New Course Quiz Published",
+        message: quiz.isCertificateExam
+          ? `Certification exam "${quiz.title}" (${quiz.durationMinutes} min) is now available for ${course.title}. Complete 100% of the course and score 70%+ to earn your certificate.`
+          : `"${quiz.title}" (${quiz.durationMinutes} min) has been published in ${course.title}.`,
+        href: quiz.isCertificateExam
+          ? "/student/certificates"
+          : `/student/classroom/${course._id}`,
       });
     } catch (err) {
       logger.warn(`[QUIZ] Failed to notify students on update: ${err.message}`);
@@ -711,7 +732,21 @@ async function startAttempt(courseIdOrSlug, quizId, user) {
     throw err;
   }
 
-  return formatAttemptDetail(attempt, quiz, false);
+  // Auto-issue Course Certificate if student scored >= 70% and completed 100% of lessons
+  let certificateIssued = false;
+  if (Number(attempt.percentage) >= 70) {
+    try {
+      await certificatesService.generateCertificate(user._id, course._id);
+      certificateIssued = true;
+    } catch {
+      // Course lessons may not be 100% complete yet; ignore silently
+    }
+  }
+
+  return {
+    ...formatAttemptDetail(attempt, quiz, false),
+    certificateIssued,
+  };
 }
 
 async function getAttempt(courseIdOrSlug, quizId, attemptId, user) {
@@ -827,7 +862,21 @@ async function saveAttemptAnswer(courseIdOrSlug, quizId, attemptId, data, user) 
   }
 
   await attempt.save();
-  return formatAttemptDetail(attempt, quiz, false);
+  // Auto-issue Course Certificate if student scored >= 70% and completed 100% of lessons
+  let certificateIssued = false;
+  if (Number(attempt.percentage) >= 70) {
+    try {
+      await certificatesService.generateCertificate(user._id, course._id);
+      certificateIssued = true;
+    } catch {
+      // Course lessons may not be 100% complete yet; ignore silently
+    }
+  }
+
+  return {
+    ...formatAttemptDetail(attempt, quiz, false),
+    certificateIssued,
+  };
 }
 
 async function submitAttempt(courseIdOrSlug, quizId, attemptId, user) {
@@ -859,7 +908,21 @@ async function submitAttempt(courseIdOrSlug, quizId, attemptId, user) {
   }
 
   if (attempt.status !== "in_progress") {
-    return formatAttemptDetail(attempt, quiz, false);
+    // Auto-issue Course Certificate if student scored >= 70% and completed 100% of lessons
+  let certificateIssued = false;
+  if (Number(attempt.percentage) >= 70) {
+    try {
+      await certificatesService.generateCertificate(user._id, course._id);
+      certificateIssued = true;
+    } catch {
+      // Course lessons may not be 100% complete yet; ignore silently
+    }
+  }
+
+  return {
+    ...formatAttemptDetail(attempt, quiz, false),
+    certificateIssued,
+  };
   }
 
   const now = new Date();
@@ -887,7 +950,21 @@ async function submitAttempt(courseIdOrSlug, quizId, attemptId, user) {
     }
   }
 
-  return formatAttemptDetail(attempt, quiz, false);
+  // Auto-issue Course Certificate if student scored >= 70% and completed 100% of lessons
+  let certificateIssued = false;
+  if (Number(attempt.percentage) >= 70) {
+    try {
+      await certificatesService.generateCertificate(user._id, course._id);
+      certificateIssued = true;
+    } catch {
+      // Course lessons may not be 100% complete yet; ignore silently
+    }
+  }
+
+  return {
+    ...formatAttemptDetail(attempt, quiz, false),
+    certificateIssued,
+  };
 }
 
 async function listQuizAttempts(courseIdOrSlug, quizId, user) {

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { InstructorsDirectoryClient } from "@/components/landing/instructors/InstructorsDirectoryClient";
-import { getAllInstructors } from "@/lib/services/instructor.service";
+import { getAllInstructorsAsync } from "@/lib/services/instructor.service";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Expert Instructors",
@@ -16,8 +18,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function InstructorsPage() {
-  const instructors = getAllInstructors();
+export default async function InstructorsPage() {
+  const instructors = await getAllInstructorsAsync();
 
   return (
     <div className="min-h-screen bg-[#F9FAF9]">
@@ -26,7 +28,9 @@ export default function InstructorsPage() {
           <Breadcrumbs
             items={[{ label: "Home", href: "/" }, { label: "Instructors" }]}
           />
-          <Badge className="mt-4 mb-2">100+ Verified Practitioners</Badge>
+          <Badge className="mt-4 mb-2">
+            {instructors.length} Verified {instructors.length === 1 ? "Instructor" : "Instructors"}
+          </Badge>
           <h1 className="text-3xl font-bold tracking-tight text-[#1F2937] sm:text-4xl">
             Meet Our Instructors
           </h1>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FolderOpen } from "lucide-react";
 import { useInstructor } from "@/providers/InstructorProvider";
 import { CATEGORIES } from "@/data/categories";
 import { cn } from "@/lib/utils";
@@ -79,9 +80,18 @@ const LANGUAGE_OPTIONS = [
 
 export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
   const router = useRouter();
-  const { saveCourse } = useInstructor();
+  const { saveCourse, courses: instructorCourses } = useInstructor();
+  const savedDraftCourses = useMemo(
+    () => (instructorCourses || []).filter((c) => c.status === "Draft"),
+    [instructorCourses]
+  );
   const [step, setStep] = useState(1);
   const [isSubmittingForm, setIsSubmittingForm] = useState(false);
+  const [draftCourseId, setDraftCourseId] = useState<string | undefined>(existingCourse?.id);
+  const [draftSavedLabel, setDraftSavedLabel] = useState<string | null>(null);
+  const [restoredFromLocal, setRestoredFromLocal] = useState(false);
+  const hasInitializedDraftRef = useRef(false);
+  const draftStorageKey = `verdant_course_builder_draft_v1_${existingCourse?.id || "new"}`;
 
   // Step 1: Basic Information (starts empty for new course)
   const [title, setTitle] = useState(existingCourse?.title ?? "");
@@ -479,25 +489,28 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
   const handlePublishOrDraft = async (status: CourseStatus) => {
     if (isSubmittingForm) return;
 
-    if (!validateStep1(true)) {
-      setStep(1);
-      return;
-    }
-    if (!validateStep2(true)) {
-      setStep(2);
-      return;
-    }
-    if (!validateStep3(true)) {
-      setStep(3);
-      return;
-    }
-    if (!validateStep4(true)) {
-      setStep(4);
-      return;
-    }
-    if (!validateStep5(true)) {
-      setStep(5);
-      return;
+    const isDraft = status === "Draft";
+    if (!isDraft) {
+      if (!validateStep1(true)) {
+        setStep(1);
+        return;
+      }
+      if (!validateStep2(true)) {
+        setStep(2);
+        return;
+      }
+      if (!validateStep3(true)) {
+        setStep(3);
+        return;
+      }
+      if (!validateStep4(true)) {
+        setStep(4);
+        return;
+      }
+      if (!validateStep5(true)) {
+        setStep(5);
+        return;
+      }
     }
 
     const parsedPrice = isFree ? 0 : Math.max(0, Number(price) || 0);
@@ -514,13 +527,28 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
       durationLabel.trim() ||
       (parsedDurationHours > 0 ? `${parsedDurationHours} hours` : "");
 
+    const safeTitle = title.trim();
+    const safeDesc = description.trim();
+    const canSaveToBackend = safeTitle.length >= 3 && Boolean(categorySlug);
+
+    if (isDraft && !canSaveToBackend) {
+      if (typeof window !== "undefined") {
+        toast.success("Progress saved locally as a draft. It will restore automatically when you return.");
+      }
+      router.push("/instructor/courses");
+      return;
+    }
+
     try {
       setIsSubmittingForm(true);
-      await saveCourse(
+      const saved = await saveCourse(
         {
-          title: title.trim(),
+          title: safeTitle,
           subtitle: subtitle.trim(),
-          description: description.trim(),
+          description:
+            safeDesc.length >= 10
+              ? safeDesc
+              : `${safeTitle} — draft course in progress.`,
           longDescription: parsedLongDescription,
           durationHours: parsedDurationHours,
           durationLabel: parsedDurationLabel,
@@ -544,8 +572,14 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
           plannedModules: existingCourse?.plannedModules ?? [],
         },
         status,
-        existingCourse?.id
+        draftCourseId || existingCourse?.id
       );
+      if (saved?.id) {
+        setDraftCourseId(saved.id);
+      }
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem(draftStorageKey);
+      }
       router.push("/instructor/courses");
     } catch (err: unknown) {
       console.error("Course save error:", err);
@@ -553,6 +587,204 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
       setIsSubmittingForm(false);
     }
   };
+
+  // Restore unsaved local draft on mount (when creating a new course or returning mid-flow)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (!existingCourse) {
+        try {
+          const raw = window.localStorage.getItem(draftStorageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (typeof parsed.step === "number") setStep(Math.min(6, Math.max(1, parsed.step)));
+              if (typeof parsed.title === "string") setTitle(parsed.title);
+              if (typeof parsed.subtitle === "string") setSubtitle(parsed.subtitle);
+              if (typeof parsed.description === "string") setDescription(parsed.description);
+              if (typeof parsed.categorySlug === "string") setCategorySlug(parsed.categorySlug);
+              if (typeof parsed.subcategory === "string") setSubcategory(parsed.subcategory);
+              if (typeof parsed.level === "string") setLevel(parsed.level as CourseLevel | "");
+              if (typeof parsed.language === "string") setLanguage(parsed.language);
+              if (typeof parsed.thumbnail === "string") setThumbnail(parsed.thumbnail);
+              if (typeof parsed.previewVideoLabel === "string") setPreviewVideoLabel(parsed.previewVideoLabel);
+              if (typeof parsed.isFree === "boolean") setIsFree(parsed.isFree);
+              if (typeof parsed.price === "string") setPrice(parsed.price);
+              if (typeof parsed.discountPrice === "string") setDiscountPrice(parsed.discountPrice);
+              if (Array.isArray(parsed.curriculum) && parsed.curriculum.length > 0) setCurriculum(parsed.curriculum);
+              if (Array.isArray(parsed.learningOutcomes)) setLearningOutcomes(parsed.learningOutcomes);
+              if (Array.isArray(parsed.requirements)) setRequirements(parsed.requirements);
+              if (typeof parsed.targetAudience === "string") setTargetAudience(parsed.targetAudience);
+              if (typeof parsed.longDescriptionText === "string") setLongDescriptionText(parsed.longDescriptionText);
+              if (typeof parsed.durationHours === "string") setDurationHours(parsed.durationHours);
+              if (typeof parsed.durationLabel === "string") setDurationLabel(parsed.durationLabel);
+              if (Array.isArray(parsed.techStack)) setTechStack(parsed.techStack);
+              if (Array.isArray(parsed.projects)) setProjects(parsed.projects);
+              if (Array.isArray(parsed.faqs)) setFaqs(parsed.faqs);
+              if (typeof parsed.draftCourseId === "string") setDraftCourseId(parsed.draftCourseId);
+              setRestoredFromLocal(true);
+            }
+          }
+        } catch {
+          // Ignore corrupt local draft
+        }
+      }
+      hasInitializedDraftRef.current = true;
+    });
+    return () => {
+      active = false;
+    };
+  }, [draftStorageKey, existingCourse]);
+
+  const discardLocalDraft = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(draftStorageKey);
+    }
+    setStep(1);
+    setTitle("");
+    setSubtitle("");
+    setDescription("");
+    setCategorySlug("");
+    setSubcategory("");
+    setLevel("");
+    setLanguage("");
+    setThumbnail("");
+    setPreviewVideoLabel("");
+    setIsFree(false);
+    setPrice("");
+    setDiscountPrice("");
+    setRestoredFromLocal(false);
+    setDraftSavedLabel(null);
+    toast.info("Unsaved draft cleared.");
+  }, [draftStorageKey]);
+
+  // Auto-save form progress to localStorage on every edit
+  useEffect(() => {
+    if (!hasInitializedDraftRef.current || typeof window === "undefined") return;
+    const hasAnyInput =
+      title.trim().length > 0 ||
+      subtitle.trim().length > 0 ||
+      description.trim().length > 0 ||
+      categorySlug.length > 0 ||
+      thumbnail.length > 0 ||
+      price.length > 0;
+    if (!hasAnyInput) return;
+
+    const timer = setTimeout(() => {
+      try {
+        window.localStorage.setItem(
+          draftStorageKey,
+          JSON.stringify({
+            step,
+            title,
+            subtitle,
+            description,
+            categorySlug,
+            subcategory,
+            level,
+            language,
+            thumbnail,
+            previewVideoLabel,
+            isFree,
+            price,
+            discountPrice,
+            curriculum,
+            learningOutcomes,
+            requirements,
+            targetAudience,
+            longDescriptionText,
+            durationHours,
+            durationLabel,
+            techStack,
+            projects,
+            faqs,
+            draftCourseId,
+            savedAt: new Date().toISOString(),
+          })
+        );
+        setDraftSavedLabel(
+          `Draft auto-saved at ${new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`
+        );
+      } catch {
+        // Ignore storage quota issues
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [
+    draftStorageKey,
+    step,
+    title,
+    subtitle,
+    description,
+    categorySlug,
+    subcategory,
+    level,
+    language,
+    thumbnail,
+    previewVideoLabel,
+    isFree,
+    price,
+    discountPrice,
+    curriculum,
+    learningOutcomes,
+    requirements,
+    targetAudience,
+    longDescriptionText,
+    durationHours,
+    durationLabel,
+    techStack,
+    projects,
+    faqs,
+    draftCourseId,
+  ]);
+
+  const loadSavedDraft = useCallback(
+    (draftId: string) => {
+      const target = savedDraftCourses.find((c) => c.id === draftId);
+      if (!target) return;
+      setDraftCourseId(target.id);
+      setTitle(target.title || "");
+      setSubtitle(target.subtitle || "");
+      setDescription(target.description || "");
+      setCategorySlug(target.categorySlug || "");
+      setSubcategory(target.subcategory || "");
+      setLevel(target.level || "");
+      setLanguage(target.language || "");
+      setThumbnail(target.thumbnail || "");
+      setPreviewVideoLabel(target.previewVideoLabel || "");
+      setIsFree(Boolean(target.isFree));
+      setPrice(String(target.price ?? ""));
+      setDiscountPrice(String(target.discountPrice ?? ""));
+      if (Array.isArray(target.curriculum) && target.curriculum.length > 0) {
+        setCurriculum(target.curriculum);
+      }
+      if (Array.isArray(target.learningOutcomes)) setLearningOutcomes(target.learningOutcomes);
+      if (Array.isArray(target.requirements)) setRequirements(target.requirements);
+      setTargetAudience(target.targetAudience || "");
+      setLongDescriptionText(
+        Array.isArray(target.longDescription) ? target.longDescription.join("\n\n") : ""
+      );
+      setDurationHours(target.durationHours ? String(target.durationHours) : "");
+      setDurationLabel(target.durationLabel || "");
+      setTechStack(
+        Array.isArray(target.techStack)
+          ? target.techStack.map((t) => (typeof t === "string" ? { name: t } : t))
+          : []
+      );
+      setProjects(Array.isArray(target.projects) ? target.projects : []);
+      setFaqs(Array.isArray(target.faqs) ? target.faqs : []);
+      setRestoredFromLocal(false);
+      setDraftSavedLabel(`Loaded draft: ${target.title}`);
+      toast.success(`Loaded saved draft "${target.title}"`);
+    },
+    [savedDraftCourses]
+  );
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -564,15 +796,57 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
           <h1 className="text-2xl font-bold tracking-tight text-[#1F2937]">
             {existingCourse ? existingCourse.title : "Create a New Course"}
           </h1>
+          {draftSavedLabel && (
+            <p className="mt-1 text-xs font-medium text-[#6B8F71]">
+              {draftSavedLabel}
+            </p>
+          )}
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => router.push("/instructor/courses")}
-        >
-          Cancel &amp; Back
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!existingCourse && savedDraftCourses.length > 0 && (
+            <Select
+              value={draftCourseId || ""}
+              onValueChange={(val) => loadSavedDraft(val)}
+            >
+              <SelectTrigger className="h-9 w-auto min-w-[180px] gap-1.5 border-[#D5E1D7] bg-[#EEF3EE] text-xs font-medium text-[#3B5941]">
+                <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#6B8F71]" />
+                <SelectValue placeholder={`Retrieve Draft (${savedDraftCourses.length})`} />
+              </SelectTrigger>
+              <SelectContent>
+                {savedDraftCourses.map((draft) => (
+                  <SelectItem key={draft.id} value={draft.id}>
+                    {draft.title || "Untitled Draft"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          {restoredFromLocal && !existingCourse && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={discardLocalDraft}
+              className="text-xs text-[#DC2626] hover:bg-[#FEF2F2]"
+            >
+              Discard Restored Draft
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isSubmittingForm}
+            onClick={() => handlePublishOrDraft("Draft")}
+          >
+            {isSubmittingForm ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            Save Draft &amp; Exit
+          </Button>
+        </div>
       </div>
 
       {/* Stepper Header Navigation */}

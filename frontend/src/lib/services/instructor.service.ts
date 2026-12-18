@@ -4,6 +4,43 @@ import {
 } from "@/data/instructors";
 import type { Instructor } from "@/types";
 
+function getServerBaseApiUrl(): string {
+  if (typeof window !== "undefined") return "";
+  return process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+}
+
+export async function getAllInstructorsAsync(): Promise<Instructor[]> {
+  try {
+    const baseUrl = getServerBaseApiUrl();
+    const res = await fetch(`${baseUrl}/api/v1/courses/instructors/public`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return INSTRUCTORS;
+    const json = await res.json();
+    const list = json?.data?.instructors;
+    return Array.isArray(list) ? (list as Instructor[]) : INSTRUCTORS;
+  } catch {
+    return INSTRUCTORS;
+  }
+}
+
+export async function getTopInstructorsAsync(limit = 4): Promise<Instructor[]> {
+  const all = await getAllInstructorsAsync();
+  return all.slice(0, limit);
+}
+
+export async function getInstructorBySlugAsync(
+  slug: string
+): Promise<Instructor | undefined> {
+  const normalized = decodeURIComponent(slug).trim().toLowerCase();
+  const all = await getAllInstructorsAsync();
+  return all.find(
+    (inst) =>
+      inst.slug.toLowerCase() === normalized ||
+      inst.id.toLowerCase() === normalized
+  );
+}
+
 export function getAllInstructors(): Instructor[] {
   return INSTRUCTORS;
 }

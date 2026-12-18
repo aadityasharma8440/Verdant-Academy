@@ -7,6 +7,7 @@ const {
   validateForgotPassword,
   validateResetPassword,
   validateVerifyEmail,
+  validateVerifyOtp,
   validateResendVerification,
 } = require("./auth.validation");
 const validate = require("../../middleware/validate.middleware");
@@ -63,7 +64,15 @@ router.post(
   asyncHandler(authController.verifyEmail)
 );
 
-// Resend Email Verification (Generates and emails new verification link)
+// Email OTP Verification (Consumes 6-digit OTP, verifies email, and signs in)
+router.post(
+  "/verify-otp",
+  authRateLimiter,
+  validate(validateVerifyOtp),
+  asyncHandler(authController.verifyOtp)
+);
+
+// Resend Email Verification (Generates and emails new verification link + OTP)
 router.post(
   "/resend-verification",
   authRateLimiter,

@@ -8,7 +8,7 @@ const ActivityLog = require("../../models/ActivityLog.model");
 const notificationsService = require("../notifications/notifications.service");
 const env = require("../../config/env.config");
 const ApiError = require("../../utils/apiError");
-const { COURSE_STATUS, CATEGORY_STATUS, USER_ROLES } = require("../../config/constants.config");
+const { COURSE_STATUS, CATEGORY_STATUS, USER_ROLES, ACCOUNT_STATUS } = require("../../config/constants.config");
 const { slugify } = require("../../utils/slug");
 const { formatPaginationMeta } = require("../../utils/pagination");
 
@@ -956,8 +956,80 @@ async function deleteCourseAdmin(adminUser, courseId, context = {}) {
   return { message: `Course '${course.title}' deleted successfully by admin.` };
 }
 
+async function getPublicInstructors() {
+  const instructors = await User.find({
+    role: USER_ROLES.INSTRUCTOR,
+    status: ACCOUNT_STATUS.ACTIVE,
+  })
+    .select("name avatar professionalTitle headline bio skills country location createdAt")
+    .sort({ createdAt: 1 })
+    .lean();
+
+  if (!instructors || instructors.length === 0) {
+    return [];
+  }
+
+  const instructorIds = instructors.map((u) => u._id);
+  const courseStats = await Course.aggregate([
+    {
+      $match: {
+        instructor: { $in: instructorIds },
+        status: COURSE_STATUS.PUBLISHED,
+      },
+    },
+    {
+      $group: {
+        _id: "$instructor",
+        coursesCount: { $sum: 1 },
+        studentsCount: { $sum: { $ifNull: ["$studentsCount", 0] } },
+        avgRating: { $avg: { $ifNull: ["$rating", 4.8] } },
+      },
+    },
+  ]);
+
+  const statsMap = new Map();
+  for (const s of courseStats) {
+    statsMap.set(String(s._id), s);
+  }
+
+  return instructors.map((u) => {
+    const stats = statsMap.get(String(u._id));
+    const name = u.name || "Instructor";
+    const slug = slugify(name) || String(u._id);
+    const bioText =
+      (u.bio && String(u.bio).trim()) ||
+      "Practitioner and mentor at Verdant Academy sharing practical, project-driven skills.";
+
+    return {
+      id: String(u._id),
+      slug,
+      name,
+      title: u.professionalTitle || u.headline || "Course Instructor",
+      shortBio: bioText,
+      biography: [bioText],
+      image:
+        u.avatar && String(u.avatar).trim()
+          ? String(u.avatar).trim()
+          : "/instructors/claire-dubois.svg",
+      coverPattern: "grid",
+      specialty: u.professionalTitle || u.headline || "Verdant Academy Faculty",
+      skills: Array.isArray(u.skills) && u.skills.length > 0 ? u.skills : ["Mentorship", "Curriculum Design"],
+      experienceYears: 5,
+      experienceSummary: u.headline || "Verified Verdant Academy Instructor",
+      rating: stats?.avgRating ? Math.round(stats.avgRating * 10) / 10 : 4.8,
+      reviewCount: 0,
+      studentsCount: stats?.studentsCount || 0,
+      coursesCount: stats?.coursesCount || 0,
+      location: u.location || u.country || "India",
+      socialLinks: {},
+      isTopInstructor: true,
+    };
+  });
+}
+
 module.exports = {
   getPublicCourses,
+  getPublicInstructors,
   getCourseBySlugOrId,
   getInstructorCourses,
   createCourse,

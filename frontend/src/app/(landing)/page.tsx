@@ -12,7 +12,7 @@ import { FadeInView } from "@/components/common/animations/FadeInView";
 import { StaggerGrid, StaggerItem } from "@/components/common/animations/StaggerGrid";
 import { getPopularCategoriesAsync } from "@/lib/services/category.service";
 import { getFeaturedCoursesAsync } from "@/lib/services/course.service";
-import { getTopInstructors } from "@/lib/services/instructor.service";
+import { getTopInstructorsAsync } from "@/lib/services/instructor.service";
 import { HOW_IT_WORKS, PLATFORM_STATS, WHY_CHOOSE_US } from "@/data/about";
 
 const BENEFIT_ICONS = {
@@ -25,7 +25,7 @@ const BENEFIT_ICONS = {
 export default async function HomePage() {
   const popularCategories = await getPopularCategoriesAsync(8);
   const featuredCourses = await getFeaturedCoursesAsync(6);
-  const topInstructors = getTopInstructors(4);
+  const topInstructors = await getTopInstructorsAsync(4);
 
   return (
     <>
@@ -38,8 +38,12 @@ export default async function HomePage() {
           <StaggerGrid className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
             {PLATFORM_STATS.map((stat) => (
               <StaggerItem key={stat.label}>
-                <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAF9] p-5 text-center transition-all duration-200 hover:border-[#D5E1D7] hover:bg-white hover:shadow-xs sm:p-6">
-                  <p className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
+                <div className="group relative overflow-hidden rounded-[16px] border border-[#E5E7EB] bg-gradient-to-b from-[#FAF8F3] to-white p-5 text-center shadow-[0_6px_20px_-8px_rgba(31,41,55,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#D5E1D7] hover:shadow-[0_18px_36px_-12px_rgba(47,72,53,0.16)] sm:p-6">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#6B8F71]/40 to-transparent"
+                  />
+                  <p className="text-2xl font-extrabold tracking-tight text-[#2F4835] sm:text-3xl">
                     {stat.value}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-[#6B8F71]">
@@ -130,11 +134,17 @@ export default async function HomePage() {
               const Icon = BENEFIT_ICONS[benefit.iconName];
               return (
                 <StaggerItem key={benefit.title}>
-                  <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(31,41,55,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D5E1D7] hover:shadow-sm">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#6B8F71]">
-                      <Icon className="h-5 w-5" />
+                  <div className="group relative h-full rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_8px_24px_-10px_rgba(31,41,55,0.08)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D5E1D7] hover:shadow-[0_22px_42px_-14px_rgba(47,72,53,0.16)]">
+                    <div className="relative inline-flex">
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 translate-x-1 translate-y-1 rounded-[12px] bg-[#D5E1D7]/70 transition-transform duration-300 group-hover:translate-x-1.5 group-hover:translate-y-1.5 group-hover:rotate-3"
+                      />
+                      <div className="relative flex h-12 w-12 items-center justify-center rounded-[12px] border border-[#D5E1D7] bg-gradient-to-br from-[#EEF3EE] to-white text-[#2F4835] shadow-xs transition-all duration-300 group-hover:from-[#6B8F71] group-hover:to-[#2F4835] group-hover:text-white">
+                        <Icon className="h-5 w-5" />
+                      </div>
                     </div>
-                    <h3 className="mt-4 text-base font-semibold text-[#1F2937]">
+                    <h3 className="mt-5 text-base font-semibold text-[#1F2937]">
                       {benefit.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">
@@ -160,14 +170,20 @@ export default async function HomePage() {
             />
           </FadeInView>
 
-          <StaggerGrid className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <StaggerGrid className="relative mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
             {HOW_IT_WORKS.map((item) => (
               <StaggerItem key={item.step}>
-                <div className="relative rounded-[12px] border border-[#E5E7EB] bg-[#F9FAF9] p-6 transition-all duration-200 hover:border-[#D5E1D7] hover:bg-white hover:shadow-xs sm:p-7">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#6B8F71] text-sm font-bold text-white shadow-2xs">
-                    {item.step}
-                  </span>
-                  <h3 className="mt-4 text-lg font-semibold text-[#1F2937]">
+                <div className="group relative h-full rounded-[16px] border border-[#E5E7EB] bg-gradient-to-b from-[#FAF8F3] to-white p-6 shadow-[0_8px_24px_-10px_rgba(31,41,55,0.08)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D5E1D7] hover:shadow-[0_22px_42px_-14px_rgba(47,72,53,0.16)] sm:p-7">
+                  <div className="relative inline-flex">
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 translate-x-1 translate-y-1 rounded-[10px] bg-[#D5E1D7]"
+                    />
+                    <span className="relative inline-flex h-11 w-11 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#6B8F71] to-[#2F4835] text-sm font-bold text-white shadow-sm">
+                      {item.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-semibold text-[#1F2937]">
                     {item.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">

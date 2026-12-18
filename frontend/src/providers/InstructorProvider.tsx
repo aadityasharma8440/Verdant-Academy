@@ -8,6 +8,7 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/providers/AuthProvider";
 import { instructorService } from "@/lib/services/instructor.service";
 import {
   DEFAULT_INSTRUCTOR_PREFERENCES,
@@ -271,6 +272,7 @@ export function InstructorProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const { user } = useAuth();
   const state = useSyncExternalStore(
     subscribe,
     getClientSnapshot,
@@ -278,28 +280,27 @@ export function InstructorProvider({
   );
 
   const refreshCourses = useCallback(async () => {
+    if (!user?.id) {
+      updateInstructorState((prev) => ({
+        ...prev,
+        courses: [],
+      }));
+      return;
+    }
     try {
       const res = await instructorService.getInstructorCourses({ limit: 100 });
       const rawItems = Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
-      if (rawItems.length > 0) {
-        const liveCourses = rawItems.map(normalizeBackendInstructorCourse);
-        updateInstructorState((prev) => {
-          const merged = [...liveCourses];
-          for (const c of prev.courses) {
-            if (!merged.some((m) => m.id === c.id || m.slug === c.slug)) {
-              merged.push(c);
-            }
-          }
-          return {
-            ...prev,
-            courses: merged,
-          };
-        });
-      }
+      const liveCourses = rawItems.map(normalizeBackendInstructorCourse);
+      // Replace cached courses with the authenticated instructor's own backend courses
+      // (even when empty, so courses from another account in localStorage never leak).
+      updateInstructorState((prev) => ({
+        ...prev,
+        courses: liveCourses,
+      }));
     } catch {
       // Ignore if unauthenticated or offline
     }
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     refreshCourses();

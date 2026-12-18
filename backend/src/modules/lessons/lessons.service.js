@@ -40,7 +40,7 @@ class LessonsService {
    * Synchronize normalized lessons into Course embedded curriculum without discarding
    * unmigrated embedded lessons or legacy lesson IDs.
    */
-  async syncCourseCurriculum(courseId) {
+  async syncCourseCurriculum(courseId, { excludeLessonIds = [] } = {}) {
     const [existingCourse, allLessons] = await Promise.all([
       Course.findById(courseId).select("curriculum").lean(),
       Lesson.find({ course: courseId })
@@ -57,7 +57,7 @@ class LessonsService {
     );
 
     const sectionsMap = new Map();
-    const migratedIds = new Set();
+    const migratedIds = new Set(excludeLessonIds.map(String));
 
     for (const lesson of publishedLessons) {
       const effectiveId =
@@ -110,7 +110,11 @@ class LessonsService {
         : [];
 
       const unmigratedLessons = embLessons.filter(
-        (l) => l && l.id && !migratedIds.has(String(l.id))
+        (l) =>
+          l &&
+          l.id &&
+          !migratedIds.has(String(l.id)) &&
+          !/^[a-f0-9]{24}$/i.test(String(l.id))
       );
 
       if (unmigratedLessons.length === 0) continue;
@@ -452,10 +456,17 @@ class LessonsService {
       }
     }
 
+    const excludeIds = [lesson._id.toString()];
+    if (lesson.legacyId) {
+      excludeIds.push(lesson.legacyId);
+    }
+
     await Lesson.findByIdAndDelete(lessonId);
 
     // Re-sync curriculum
-    await this.syncCourseCurriculum(course._id);
+    await this.syncCourseCurriculum(course._id, {
+      excludeLessonIds: excludeIds,
+    });
 
     // Re-approval workflow
     await this.handlePublishedCourseLessonChange(course, user);
