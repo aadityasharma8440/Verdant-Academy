@@ -27,6 +27,7 @@ export interface EnrolledCourseProgress {
   enrolledAt?: string;
   courseStartDate?: string;
   expiresAt?: string;
+  isExpired?: boolean;
 }
 
 export interface LessonNote {
