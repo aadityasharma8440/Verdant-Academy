@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { useAuth } from "@/providers/AuthProvider";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { COURSES } from "@/data/courses";
 import type { Course } from "@/types";
@@ -24,6 +25,8 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ConfirmationDialog } from "@/components/common/ConfirmationDialog";
 
 export function CartWishlistDrawer() {
+  const { user } = useAuth();
+  const isStudent = user?.role === "student";
   const { formatPrice } = useCurrency();
   const {
     drawerOpen,
@@ -45,6 +48,7 @@ export function CartWishlistDrawer() {
 
   const [couponInput, setCouponInput] = useState("");
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const activeTab = isStudent ? drawerTab : "wishlist";
 
   const displayCartCourses = useMemo(() => {
     if (cartCourses.length > 0) return cartCourses;
@@ -131,7 +135,7 @@ export function CartWishlistDrawer() {
             </DialogPrimitive.Description>
             <div className="flex items-center justify-between border-b border-[#E5E7EB] px-6 py-4">
               <DialogPrimitive.Title className="text-base font-semibold text-[#1F2937]">
-                Your Learning Bag
+                {isStudent ? "Your Learning Bag" : "Your Wishlist"}
               </DialogPrimitive.Title>
               <DialogPrimitive.Close
                 aria-label="Close bag"
@@ -141,35 +145,44 @@ export function CartWishlistDrawer() {
               </DialogPrimitive.Close>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 border-b border-[#E5E7EB] bg-[#F9FAF9] p-3">
-              <button
-                type="button"
-                onClick={() => openDrawer("cart")}
-                className={`flex items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-medium transition-colors ${
-                  drawerTab === "cart"
-                    ? "bg-white text-[#1F2937] shadow-xs border border-[#E5E7EB]"
-                    : "text-[#6B7280] hover:text-[#1F2937]"
-                }`}
-              >
-                <ShoppingBag className="h-4 w-4 text-[#6B8F71]" />
-                Cart ({displayCartCourses.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => openDrawer("wishlist")}
-                className={`flex items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-medium transition-colors ${
-                  drawerTab === "wishlist"
-                    ? "bg-white text-[#1F2937] shadow-xs border border-[#E5E7EB]"
-                    : "text-[#6B7280] hover:text-[#1F2937]"
-                }`}
-              >
-                <Heart className="h-4 w-4 text-[#6B8F71]" />
-                Wishlist ({displayWishlistCourses.length})
-              </button>
-            </div>
+            {isStudent ? (
+              <div className="grid grid-cols-2 gap-2 border-b border-[#E5E7EB] bg-[#F9FAF9] p-3">
+                <button
+                  type="button"
+                  onClick={() => openDrawer("cart")}
+                  className={`flex items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-medium transition-colors ${
+                    activeTab === "cart"
+                      ? "bg-white text-[#1F2937] shadow-xs border border-[#E5E7EB]"
+                      : "text-[#6B7280] hover:text-[#1F2937]"
+                  }`}
+                >
+                  <ShoppingBag className="h-4 w-4 text-[#6B8F71]" />
+                  Cart ({displayCartCourses.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openDrawer("wishlist")}
+                  className={`flex items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-medium transition-colors ${
+                    activeTab === "wishlist"
+                      ? "bg-white text-[#1F2937] shadow-xs border border-[#E5E7EB]"
+                      : "text-[#6B7280] hover:text-[#1F2937]"
+                  }`}
+                >
+                  <Heart className="h-4 w-4 text-[#6B8F71]" />
+                  Wishlist ({displayWishlistCourses.length})
+                </button>
+              </div>
+            ) : (
+              <div className="border-b border-[#E5E7EB] bg-[#F9FAF9] p-3">
+                <div className="flex items-center justify-center gap-2 rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-medium text-[#1F2937] shadow-xs">
+                  <Heart className="h-4 w-4 text-[#6B8F71]" />
+                  Wishlist ({displayWishlistCourses.length})
+                </div>
+              </div>
+            )}
 
             <div className="flex-1 overflow-y-auto p-6">
-              {drawerTab === "cart" ? (
+              {activeTab === "cart" ? (
                 displayCartCourses.length === 0 ? (
                   <EmptyState
                     icon={<ShoppingBag className="h-6 w-6" />}
@@ -258,20 +271,35 @@ export function CartWishlistDrawer() {
                             {course.instructorName} · {formatPrice(course.price)}
                           </p>
                           <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                            <Button
-                              size="sm"
-                              variant={alreadyInCart ? "outline" : "default"}
-                              onClick={() => {
-                                if (alreadyInCart) {
-                                  openDrawer("cart");
-                                } else {
-                                  addToCart(course.id, course.title, course);
-                                }
-                              }}
-                              className="h-8 px-2.5 text-xs"
-                            >
-                              {alreadyInCart ? "In Cart" : "Move to Cart"}
-                            </Button>
+                            {isStudent ? (
+                              <Button
+                                size="sm"
+                                variant={alreadyInCart ? "outline" : "default"}
+                                onClick={() => {
+                                  if (alreadyInCart) {
+                                    openDrawer("cart");
+                                  } else {
+                                    addToCart(course.id, course.title, course);
+                                  }
+                                }}
+                                className="h-8 px-2.5 text-xs"
+                              >
+                                {alreadyInCart ? "In Cart" : "Move to Cart"}
+                              </Button>
+                            ) : (
+                              <Button
+                                asChild
+                                size="sm"
+                                className="h-8 px-2.5 text-xs"
+                              >
+                                <Link
+                                  href={!user ? "/login" : `/courses/${course.slug}`}
+                                  onClick={() => setDrawerOpen(false)}
+                                >
+                                  {!user ? "Sign in to Enroll" : "View Course"}
+                                </Link>
+                              </Button>
+                            )}
                             <button
                               type="button"
                               onClick={() => toggleWishlist(course.id, course.title, course)}
@@ -288,7 +316,7 @@ export function CartWishlistDrawer() {
               )}
             </div>
 
-            {drawerTab === "cart" && displayCartCourses.length > 0 && (
+            {activeTab === "cart" && displayCartCourses.length > 0 && (
               <div className="border-t border-[#E5E7EB] bg-[#F9FAF9] p-6 space-y-4">
                 <form onSubmit={handleApplyCoupon} className="flex gap-2">
                   <div className="relative flex-1">

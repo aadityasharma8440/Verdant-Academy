@@ -164,24 +164,28 @@ export function Navbar() {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                openDrawer("cart");
-              }}
-              aria-label={`Open cart (${cartIds.length} items)`}
-              className="relative flex h-9 w-9 items-center justify-center rounded-[8px] text-[#374151] transition-colors hover:bg-[#F3F4F6] hover:text-[#1F2937]"
-            >
-              <ShoppingBag className="h-[18px] w-[18px]" />
-              {cartIds.length > 0 && (
-                <span className="pointer-events-none absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#374151] px-1 text-[10px] font-semibold text-white">
-                  {cartIds.length}
-                </span>
-              )}
-            </button>
+            {user?.role === "student" && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openDrawer("cart");
+                }}
+                aria-label={`Open cart (${cartIds.length} items)`}
+                className="relative flex h-9 w-9 items-center justify-center rounded-[8px] text-[#374151] transition-colors hover:bg-[#F3F4F6] hover:text-[#1F2937]"
+              >
+                <ShoppingBag className="h-[18px] w-[18px]" />
+                {cartIds.length > 0 && (
+                  <span className="pointer-events-none absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#374151] px-1 text-[10px] font-semibold text-white">
+                    {cartIds.length}
+                  </span>
+                )}
+              </button>
+            )}
 
-            <ThemeToggle />
+            <div className="hidden lg:flex">
+              <ThemeToggle />
+            </div>
 
             <div className="hidden sm:flex items-center gap-2 pl-1">
               {user ? (
