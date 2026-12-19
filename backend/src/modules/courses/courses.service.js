@@ -50,6 +50,30 @@ async function notifyAdminsCourseSubmitted(course, instructorUser) {
   }
 }
 
+async function notifyAdminsCourseUpdated(course, instructorUser) {
+  try {
+    const admins = await User.find({ role: USER_ROLES.ADMIN });
+    const instructorName = instructorUser?.name || "Instructor";
+    const frontendUrl = env.FRONTEND_URL || "http://localhost:3000";
+
+    for (const admin of admins) {
+      await notificationsService.sendNotification({
+        recipient: admin._id,
+        recipientEmail: admin.email,
+        recipientName: admin.name,
+        title: "Course Updated by Instructor",
+        message: `${instructorName} updated the published course "${course.title}".`,
+        type: "Course Update",
+        href: "/admin/courses",
+        actionUrl: `${frontendUrl}/admin/courses`,
+        actionText: "View Courses",
+      });
+    }
+  } catch (err) {
+    console.warn("Failed to notify admins of course update:", err.message);
+  }
+}
+
 async function notifyInstructorCourseDecision(course, action, reason = "") {
   try {
     if (!course.instructor) return;
@@ -538,9 +562,15 @@ async function updateCourse(instructorUser, courseId, data) {
   if (Array.isArray(data.plannedModules)) course.plannedModules = data.plannedModules;
   if (Array.isArray(data.curriculum)) course.curriculum = data.curriculum;
 
+  const wasPublished = course.status === COURSE_STATUS.PUBLISHED;
   let isPending = false;
-  // Explicit status update from instructor if requested
-  if (data.status) {
+
+  if (wasPublished) {
+    // Keep already-published courses live when instructors edit them;
+    // notify admins of the update instead of sending back to the approval queue.
+    course.status = COURSE_STATUS.PUBLISHED;
+  } else if (data.status) {
+    // Explicit status update from instructor if requested (for draft/rejected courses)
     const s = String(data.status).toLowerCase().replace(/\s+/g, "_");
     if (s === "pending_approval" || s === "pending") {
       course.status = COURSE_STATUS.PENDING_APPROVAL;
@@ -556,21 +586,6 @@ async function updateCourse(instructorUser, courseId, data) {
     } else if (s === "draft") {
       course.status = COURSE_STATUS.DRAFT;
     }
-  }
-
-  // Security workflow rule:
-  // If an instructor edits an already published course, require fresh Admin review and approval
-  if (course.status === COURSE_STATUS.PUBLISHED) {
-    course.status = COURSE_STATUS.PENDING_APPROVAL;
-    isPending = true;
-    course.approvalMetadata = {
-      ...course.approvalMetadata,
-      submittedAt: new Date(),
-      reviewedAt: null,
-      reviewedBy: null,
-      rejectionReason: "",
-      feedback: "Updated by instructor after publication. Pending re-approval.",
-    };
   } else if (course.status === COURSE_STATUS.REJECTED) {
     // If rejected, saving edits transitions back to draft
     course.status = COURSE_STATUS.DRAFT;
@@ -582,7 +597,9 @@ async function updateCourse(instructorUser, courseId, data) {
     .populate("category", "name slug iconName")
     .populate("instructor", "name email avatar");
 
-  if (isPending) {
+  if (wasPublished) {
+    notifyAdminsCourseUpdated(course, instructorUser);
+  } else if (isPending) {
     notifyAdminsCourseSubmitted(course, instructorUser);
   }
 

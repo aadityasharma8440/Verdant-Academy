@@ -88,6 +88,8 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
   const [step, setStep] = useState(1);
   const [isSubmittingForm, setIsSubmittingForm] = useState(false);
   const [draftCourseId, setDraftCourseId] = useState<string | undefined>(existingCourse?.id);
+  const isEditMode = Boolean(existingCourse);
+  const isEditingPublished = existingCourse?.status === "Published";
   const [draftSavedLabel, setDraftSavedLabel] = useState<string | null>(null);
   const [restoredFromLocal, setRestoredFromLocal] = useState(false);
   const hasInitializedDraftRef = useRef(false);
@@ -286,6 +288,7 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
 
   // Checks whether the user has unlocked the prerequisites for a specific step
   const canNavigateTo = (targetStep: number): boolean => {
+    if (isEditMode) return true;
     if (targetStep <= step) return true;
     if (targetStep >= 2 && !validateStep1(false)) return false;
     if (targetStep >= 3 && !validateStep2(false)) return false;
@@ -295,10 +298,10 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
     return true;
   };
 
-  // Header stepper click handler
+  // Header stepper / section tab click handler
   const handleStepClick = (targetStep: number) => {
     if (targetStep === step) return;
-    if (targetStep < step) {
+    if (isEditMode || targetStep < step) {
       setStep(targetStep);
       return;
     }
@@ -705,10 +708,12 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
           })
         );
         setDraftSavedLabel(
-          `Draft auto-saved at ${new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}`
+          isEditingPublished
+            ? null
+            : `Draft auto-saved at ${new Date().toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}`
         );
       } catch {
         // Ignore storage quota issues
@@ -718,6 +723,7 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
     return () => clearTimeout(timer);
   }, [
     draftStorageKey,
+    isEditingPublished,
     step,
     title,
     subtitle,
@@ -791,15 +797,25 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Badge className="mb-2">
-            {existingCourse ? "Edit Course" : "New Course Builder"}
+            {isEditingPublished
+              ? "Edit Published Course"
+              : existingCourse
+                ? "Edit Course"
+                : "New Course Builder"}
           </Badge>
           <h1 className="text-2xl font-bold tracking-tight text-[#1F2937]">
             {existingCourse ? existingCourse.title : "Create a New Course"}
           </h1>
-          {draftSavedLabel && (
+          {isEditingPublished ? (
             <p className="mt-1 text-xs font-medium text-[#6B8F71]">
-              {draftSavedLabel}
+              Live course — edits save directly and notify the admin (no re-approval required).
             </p>
+          ) : (
+            draftSavedLabel && (
+              <p className="mt-1 text-xs font-medium text-[#6B8F71]">
+                {draftSavedLabel}
+              </p>
+            )
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -837,27 +853,51 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
             variant="outline"
             size="sm"
             disabled={isSubmittingForm}
-            onClick={() => handlePublishOrDraft("Draft")}
+            onClick={() => handlePublishOrDraft(isEditingPublished ? "Published" : "Draft")}
           >
             {isSubmittingForm ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Save className="h-4 w-4" />
             )}
-            Save Draft &amp; Exit
+            {isEditingPublished ? "Save Changes & Exit" : "Save Draft & Exit"}
           </Button>
         </div>
       </div>
 
-      {/* Stepper Header Navigation */}
+      {/* Section Tabs (Edit Mode) / Stepper Header Navigation (Create Mode) */}
       <nav
-        aria-label="Course builder steps"
-        className="grid grid-cols-2 gap-2 rounded-[12px] border border-[#E5E7EB] bg-white p-3 sm:grid-cols-3 lg:grid-cols-6"
+        aria-label={isEditMode ? "Course editor sections" : "Course builder steps"}
+        className={cn(
+          "rounded-[12px] border border-[#E5E7EB] bg-white p-2",
+          isEditMode
+            ? "flex flex-wrap gap-1.5"
+            : "grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-6"
+        )}
       >
         {STEPS.map((s) => {
           const isCurrent = step === s.id;
-          const isDone = step > s.id;
+          const isDone = !isEditMode && step > s.id;
           const isAccessible = canNavigateTo(s.id);
+          const tabLabel = isEditMode && s.id === 6 ? "Review & Update" : s.title;
+
+          if (isEditMode) {
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => handleStepClick(s.id)}
+                className={cn(
+                  "rounded-[8px] px-3.5 py-2 text-xs font-medium transition-colors",
+                  isCurrent
+                    ? "bg-[#6B8F71] text-white shadow-2xs"
+                    : "text-[#4B5563] hover:bg-[#EEF3EE] hover:text-[#2F4835]"
+                )}
+              >
+                {tabLabel}
+              </button>
+            );
+          }
 
           return (
             <button
@@ -1729,39 +1769,57 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
             </div>
 
             <div className="flex flex-col gap-3 border-t border-[#E5E7EB] pt-4 sm:flex-row sm:justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                disabled={isSubmittingForm}
-                onClick={() => handlePublishOrDraft("Draft")}
-              >
-                {isSubmittingForm ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Save className="h-4 w-4" />
-                )}
-                Save as Draft
-              </Button>
-              <Button
-                type="button"
-                size="lg"
-                disabled={isSubmittingForm}
-                onClick={() => handlePublishOrDraft("Pending Approval")}
-              >
-                {isSubmittingForm ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4" />
-                )}
-                Submit for Approval
-              </Button>
+              {isEditingPublished ? (
+                <Button
+                  type="button"
+                  size="lg"
+                  disabled={isSubmittingForm}
+                  onClick={() => handlePublishOrDraft("Published")}
+                >
+                  {isSubmittingForm ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
+                  Save &amp; Update Course
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    disabled={isSubmittingForm}
+                    onClick={() => handlePublishOrDraft("Draft")}
+                  >
+                    {isSubmittingForm ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4" />
+                    )}
+                    Save as Draft
+                  </Button>
+                  <Button
+                    type="button"
+                    size="lg"
+                    disabled={isSubmittingForm}
+                    onClick={() => handlePublishOrDraft("Pending Approval")}
+                  >
+                    {isSubmittingForm ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Send className="h-4 w-4" />
+                    )}
+                    Submit for Approval
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         )}
 
-        {/* Step Navigation Footer */}
-        <div className="mt-8 flex items-center justify-between border-t border-[#E5E7EB] pt-5">
+        {/* Step / Section Navigation Footer */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-5">
           <Button
             type="button"
             variant="outline"
@@ -1769,17 +1827,34 @@ export function CourseBuilderForm({ existingCourse }: CourseBuilderFormProps) {
             onClick={() => setStep((s) => Math.max(1, s - 1))}
           >
             <ArrowLeft className="h-4 w-4" />
-            Previous Step
+            {isEditMode ? "Previous Section" : "Previous Step"}
           </Button>
-          {step < 6 && (
-            <Button
-              type="button"
-              onClick={handleNextStep}
-            >
-              Next Step
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          )}
+          <div className="flex items-center gap-2.5">
+            {isEditingPublished && step < 6 && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmittingForm}
+                onClick={() => handlePublishOrDraft("Published")}
+              >
+                {isSubmittingForm ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                Save Changes
+              </Button>
+            )}
+            {step < 6 && (
+              <Button
+                type="button"
+                onClick={isEditMode ? () => setStep((s) => Math.min(6, s + 1)) : handleNextStep}
+              >
+                {isEditMode ? "Next Section" : "Next Step"}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </div>

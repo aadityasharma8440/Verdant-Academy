@@ -321,6 +321,7 @@ export function InstructorProvider({
       status: CourseStatus,
       existingId?: string
     ): Promise<InstructorCourseRecord> => {
+      const isUpdatingPublished = status === "Published";
       const isSubmitting = status === "Pending Approval";
       const payload = {
         title: courseData.title,
@@ -345,7 +346,11 @@ export function InstructorProvider({
         faqs: courseData.faqs || [],
         plannedModules: courseData.plannedModules || [],
         curriculum: courseData.curriculum || [],
-        status: isSubmitting ? "pending_approval" : "draft",
+        status: isUpdatingPublished
+          ? "published"
+          : isSubmitting
+          ? "pending_approval"
+          : "draft",
         isSubmitting,
       };
 
@@ -373,7 +378,9 @@ export function InstructorProvider({
         });
 
         toast.success(
-          isSubmitting
+          isUpdatingPublished
+            ? `"${normalized.title}" updated successfully!`
+            : isSubmitting
             ? `"${normalized.title}" submitted for Admin approval!`
             : `"${normalized.title}" saved as Draft.`
         );
