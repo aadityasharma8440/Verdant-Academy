@@ -112,11 +112,11 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-[#E5E7EB]/80 bg-white/80 shadow-[0_4px_24px_-8px_rgba(31,41,55,0.06)] backdrop-blur-md">
+      <header className="sticky top-0 z-40 w-full border-b border-[#E5E7EB]/75 bg-white/78 shadow-[0_6px_28px_-12px_rgba(31,41,55,0.08)] backdrop-blur-xl transition-colors duration-200 dark:border-white/10 dark:bg-[#0D120F]/78 dark:shadow-[0_10px_30px_-14px_rgba(0,0,0,0.65)]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <BrandLogo />
 
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 rounded-full border border-[#E5E7EB]/80 bg-[#F9FAF9]/80 p-1">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 rounded-full border border-[#E5E7EB]/80 bg-[#F9FAF9]/80 p-1 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.04]">
             {SITE_CONFIG.navLinks.map((link) => {
               const active = isActive(link.href);
               return (
@@ -125,10 +125,10 @@ export function Navbar() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
+                    "relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
                     active
-                      ? "bg-white text-[#2F4835] shadow-[0_2px_8px_rgba(47,72,53,0.08)]"
-                      : "text-[#4B5563] hover:bg-white/70 hover:text-[#1F2937]"
+                      ? "bg-white text-[#2F4835] shadow-[0_2px_10px_rgba(47,72,53,0.1)] dark:bg-[#1A281F] dark:text-[#C3D39A] dark:ring-1 dark:ring-[#7FA886]/35"
+                      : "text-[#4B5563] hover:bg-white/75 hover:text-[#1F2937] dark:text-[#9CA3AF] dark:hover:bg-white/[0.06] dark:hover:text-white"
                   )}
                 >
                   {link.label}

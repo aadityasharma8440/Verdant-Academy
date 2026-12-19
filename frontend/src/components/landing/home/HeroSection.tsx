@@ -1,62 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
-  Award,
   CheckCircle2,
-  Code2,
+  PlayCircle,
   Sparkles,
-  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { HeroDashboardVisual } from "@/components/landing/home/HeroDashboardVisual";
 import {
   heroContainerVariants,
   heroItemVariants,
-  EASING_OUT,
 } from "@/lib/animations";
 
 export function HeroSection() {
   const shouldReduceMotion = useReducedMotion();
 
-  const floatTransition = (duration: number, delay = 0) =>
-    shouldReduceMotion
-      ? undefined
-      : {
-          duration,
-          delay,
-          repeat: Infinity,
-          repeatType: "mirror" as const,
-          ease: "easeInOut" as const,
-        };
-
   return (
-    <section className="relative overflow-hidden border-b border-[#E5E7EB] bg-gradient-to-b from-[#FAF8F3] via-[#F9FAF9] to-white py-12 sm:py-16 lg:py-22">
-      {/* Subtle Architectural Grid & Ambient Depth Glow */}
+    <section className="relative overflow-hidden border-b border-[#E5E7EB]/80 bg-gradient-to-b from-[#FAF8F3] via-[#F4F7F3] to-white py-14 transition-colors duration-200 sm:py-20 lg:py-24 dark:border-white/10 dark:from-[#0C130F] dark:via-[#111914] dark:to-[#121519]">
+      {/* Top Luminous Hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(#D5E1D7_1px,transparent_1px)] [background-size:24px_24px] opacity-35"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#6B8F71]/45 to-transparent dark:via-[#A0AD68]/45"
+      />
+
+      {/* Dotted-Grid Pattern (adapts cleanly to Light & Dark modes) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(#C8D6C9_1px,transparent_1px)] [background-size:26px_26px] opacity-55 [mask-image:radial-gradient(ellipse_85%_75%_at_50%_45%,#000_55%,transparent_100%)] dark:bg-[radial-gradient(rgba(160,173,104,0.22)_1px,transparent_1px)] dark:opacity-65"
+      />
+
+      {/* Ambient Sage & Deep-Forest Lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 right-[8%] h-[440px] w-[440px] rounded-full bg-[#6B8F71]/16 blur-[115px] dark:bg-[#7FA886]/20"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 right-0 h-[420px] w-[420px] rounded-full bg-[#6B8F71]/12 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 left-[2%] h-[360px] w-[360px] rounded-full bg-[#D5E1D7]/50 blur-[105px] dark:bg-[#2F4835]/35"
       />
+
+      {/* Subtle Edge Vignette in Dark Mode */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-0 h-[340px] w-[340px] rounded-full bg-[#D5E1D7]/40 blur-3xl"
+        className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(9,14,11,0.55)_100%)] dark:block"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column: Editorial Headline & Clear CTAs */}
+          {/* Left Column: Editorial Headline & CTAs */}
           <motion.div
             variants={shouldReduceMotion ? undefined : heroContainerVariants}
             initial={shouldReduceMotion ? undefined : "hidden"}
             animate={shouldReduceMotion ? undefined : "visible"}
-            className="space-y-6 text-center lg:col-span-6 lg:text-left"
+            className="space-y-7 text-center lg:col-span-5 lg:text-left"
           >
             <motion.div
               variants={shouldReduceMotion ? undefined : heroItemVariants}
@@ -64,174 +64,100 @@ export function HeroSection() {
             >
               <Badge
                 variant="outline"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E1D7] bg-[#EEF3EE]/90 px-3.5 py-1 text-xs font-semibold text-[#2F4835] shadow-2xs backdrop-blur-xs"
+                className="inline-flex items-center gap-2 rounded-full border border-[#D5E1D7] bg-[#EEF3EE]/90 px-4 py-1.5 text-xs font-semibold text-[#2F4835] shadow-2xs backdrop-blur-sm dark:border-[#7FA886]/35 dark:bg-[#1A281F]/80 dark:text-[#C3D39A]"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#6B8F71]" />
-                <span>Learn New Skills. Build Your Future.</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#6B8F71] dark:bg-[#A0AD68]" />
+                <Sparkles className="h-3.5 w-3.5 text-[#6B8F71] dark:text-[#A0AD68]" />
+                <span>CoreCraft Learning Platform</span>
               </Badge>
             </motion.div>
 
             <motion.h1
               variants={shouldReduceMotion ? undefined : heroItemVariants}
-              className="text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-5xl lg:text-[54px] lg:leading-[1.1]"
+              className="text-4xl font-extrabold tracking-[-0.03em] text-[#1F2937] sm:text-5xl lg:text-[54px] lg:leading-[1.08] dark:text-[#F3F4F6]"
             >
               Learn{" "}
-              <span className="text-[#6B8F71]">Practical Skills</span> That
-              Move Your{" "}
-              <span className="text-[#2F4835]">Career Forward</span>.
+              <span className="bg-gradient-to-r from-[#3B5941] via-[#6B8F71] to-[#87965A] bg-clip-text text-transparent dark:from-[#C3D39A] dark:via-[#A0AD68] dark:to-[#7FA886]">
+                Practical Skills
+              </span>{" "}
+              That Move Your{" "}
+              <span className="text-[#2F4835] dark:text-[#E5ECE6]">
+                Career Forward
+              </span>
+              .
             </motion.h1>
 
             <motion.p
               variants={shouldReduceMotion ? undefined : heroItemVariants}
-              className="mx-auto max-w-xl text-base leading-relaxed text-[#4B5563] sm:text-lg lg:mx-0"
+              className="mx-auto max-w-xl text-base leading-relaxed text-[#4B5563] sm:text-lg lg:mx-0 dark:text-[#9CA3AF]"
             >
-              Explore expert-led masterclasses, develop in-demand digital
-              expertise, and advance your professional journey with practical,
-              project-driven learning.
+              Explore structured courses, watch recorded lessons at your own
+              pace, practice with AI-assisted tutoring, and earn verifiable
+              completion certificates.
             </motion.p>
 
+            {/* Polished CTA Buttons */}
             <motion.div
               variants={shouldReduceMotion ? undefined : heroItemVariants}
-              className="flex flex-col items-center justify-center gap-3 pt-1 sm:flex-row sm:gap-4 lg:justify-start"
+              className="flex flex-col items-center justify-center gap-3.5 pt-1 sm:flex-row sm:gap-4 lg:justify-start"
             >
               <Button
                 asChild
                 size="lg"
-                className="group h-12 w-full rounded-[10px] bg-[#6B8F71] px-7 text-sm font-semibold text-white shadow-[0_10px_25px_-6px_rgba(47,72,53,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#58785E] hover:shadow-[0_14px_30px_-6px_rgba(47,72,53,0.4)] sm:w-auto"
+                className="group h-12 w-full rounded-[12px] border border-[#58785E]/50 bg-[#6B8F71] px-7 text-sm font-semibold tracking-tight text-white shadow-[0_12px_28px_-10px_rgba(47,72,53,0.45)] transition-all duration-250 ease-out hover:-translate-y-0.5 hover:bg-[#58785E] hover:shadow-[0_16px_34px_-10px_rgba(47,72,53,0.55)] active:scale-[0.98] sm:w-auto dark:border-[#A0AD68]/35 dark:bg-[#6B8F71] dark:hover:bg-[#769C7C] dark:hover:shadow-[0_16px_34px_-10px_rgba(127,168,134,0.42)]"
               >
                 <Link href="/courses">
                   Explore Courses
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-250 ease-out group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button
                 asChild
                 variant="outline"
                 size="lg"
-                className="h-12 w-full rounded-[10px] border-[#D5E1D7] bg-white/90 px-6 text-sm font-medium text-[#374151] shadow-xs backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6B8F71]/60 hover:bg-[#FAF8F3] sm:w-auto"
+                className="group h-12 w-full rounded-[12px] border border-[#6B8F71]/40 bg-white/40 px-7 text-sm font-semibold tracking-tight text-[#2F4835] shadow-none backdrop-blur-md transition-all duration-250 ease-out hover:-translate-y-0.5 hover:border-[#6B8F71]/75 hover:bg-[#EEF3EE]/85 hover:text-[#2F4835] hover:shadow-[0_12px_28px_-10px_rgba(107,143,113,0.38)] active:scale-[0.98] sm:w-auto dark:border-[#7FA886]/45 dark:bg-[#141D17]/40 dark:text-[#E5ECE6] dark:hover:border-[#A0AD68]/70 dark:hover:bg-[#1F3025]/70 dark:hover:text-white dark:hover:shadow-[0_12px_28px_-10px_rgba(160,173,104,0.32)]"
               >
-                <Link href="/become-instructor">Become an Instructor</Link>
+                <Link href="/become-instructor">
+                  Teach on CoreCraft
+                  <ArrowRight className="ml-2 h-4 w-4 text-[#6B8F71] transition-transform duration-250 ease-out group-hover:translate-x-1 dark:text-[#A0AD68]" />
+                </Link>
               </Button>
             </motion.div>
 
+            {/* Honest Feature Highlights */}
             <motion.div
               variants={shouldReduceMotion ? undefined : heroItemVariants}
-              className="flex flex-wrap items-center justify-center gap-6 pt-2 text-xs text-[#4B5563] sm:text-sm lg:justify-start"
+              className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 pt-2 text-xs text-[#4B5563] sm:text-sm lg:justify-start dark:text-[#9CA3AF]"
             >
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#2F4835]">
-                  <Star className="h-3.5 w-3.5 fill-[#6B8F71] text-[#6B8F71]" />
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#2F4835] dark:border-[#7FA886]/30 dark:bg-[#1A281F] dark:text-[#C3D39A]">
+                  <PlayCircle className="h-4 w-4 text-[#6B8F71] dark:text-[#A0AD68]" />
                 </span>
                 <span>
-                  <strong className="font-semibold text-[#1F2937]">4.9/5</strong>{" "}
-                  rating from 10k+ learners
+                  <strong className="font-semibold text-[#1F2937] dark:text-[#F3F4F6]">
+                    Self-Paced
+                  </strong>{" "}
+                  recorded lessons &amp; quizzes
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#2F4835]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#6B8F71]" />
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#2F4835] dark:border-[#7FA886]/30 dark:bg-[#1A281F] dark:text-[#C3D39A]">
+                  <CheckCircle2 className="h-4 w-4 text-[#6B8F71] dark:text-[#A0AD68]" />
                 </span>
                 <span>
-                  <strong className="font-semibold text-[#1F2937]">100%</strong>{" "}
-                  self-paced &amp; mentor-backed
+                  <strong className="font-semibold text-[#1F2937] dark:text-[#F3F4F6]">
+                    Verified
+                  </strong>{" "}
+                  completion certificates
                 </span>
               </div>
             </motion.div>
           </motion.div>
 
-          {/* Right Column: 3D Framed Real Educational Image */}
-          <motion.div
-            initial={shouldReduceMotion ? undefined : { opacity: 0, y: 20 }}
-            animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-            transition={
-              shouldReduceMotion
-                ? undefined
-                : { duration: 0.55, delay: 0.15, ease: EASING_OUT }
-            }
-            className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none"
-          >
-            <div
-              className="relative mx-auto flex items-center justify-center py-6 sm:px-4"
-              style={{ perspective: "1200px" }}
-            >
-              {/* Back 3D Depth Plate */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-6 inset-y-8 rounded-[26px] border border-[#D5E1D7]/80 bg-gradient-to-br from-[#EEF3EE] via-[#FAF8F3] to-[#E5EDE6] shadow-[0_24px_60px_-15px_rgba(47,72,53,0.16)]"
-                style={{
-                  transform: "rotateY(-6deg) rotateX(3deg) translateZ(-24px)",
-                }}
-              />
-
-              {/* Real Hero Photo in 3D Card Frame */}
-              <motion.div
-                animate={shouldReduceMotion ? undefined : { y: [0, -6, 0] }}
-                transition={floatTransition(6, 0)}
-                className="relative z-10 aspect-[4/3] w-full max-w-[500px] overflow-hidden rounded-[20px] border border-[#D5E1D7] bg-white shadow-[0_25px_55px_-12px_rgba(31,41,55,0.2),0_10px_25px_-6px_rgba(107,143,113,0.18)]"
-                style={{
-                  transform: "rotateY(-4deg) rotateX(2deg)",
-                  transformStyle: "preserve-3d",
-                }}
-              >
-                <Image
-                  src="/images/hero-education-bg.jpg"
-                  alt="CoreCraft online learning study desk and modern education workspace"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 500px"
-                  className="object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2F4835]/20 via-transparent to-transparent"
-                />
-              </motion.div>
-
-              {/* Floating 3D Badge: Verified Certificate (Top Right, non-overlapping) */}
-              <motion.div
-                animate={shouldReduceMotion ? undefined : { y: [0, -8, 0] }}
-                transition={floatTransition(5, 0.4)}
-                className="absolute -right-1 top-1 z-20 hidden items-center gap-2.5 rounded-[14px] border border-[#D5E1D7] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_35px_-10px_rgba(47,72,53,0.22)] backdrop-blur-md sm:flex"
-                style={{
-                  transform: "rotateY(-6deg) rotateX(4deg) translateZ(28px)",
-                }}
-              >
-                <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#EEF3EE] text-[#2F4835]">
-                  <Award className="h-5 w-5 text-[#6B8F71]" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#1F2937]">
-                    Verified Certificate
-                  </p>
-                  <p className="text-[11px] text-[#6B7280]">
-                    Public Credential ID
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Floating 3D Card: Skill Stack (Bottom Left, non-overlapping) */}
-              <motion.div
-                animate={shouldReduceMotion ? undefined : { y: [0, 8, 0] }}
-                transition={floatTransition(5.5, 0.8)}
-                className="absolute -left-1 bottom-1 z-20 hidden items-center gap-3 rounded-[14px] border border-[#D5E1D7] bg-[#FAF8F3]/95 px-4 py-3 shadow-[0_18px_35px_-10px_rgba(31,41,55,0.18)] backdrop-blur-md sm:flex"
-                style={{
-                  transform: "rotateY(5deg) rotateX(3deg) translateZ(24px)",
-                }}
-              >
-                <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#2F4835] text-white">
-                  <Code2 className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#1F2937]">
-                    Project-Driven Tracks
-                  </p>
-                  <p className="text-[11px] text-[#6B7280]">
-                    Next.js · AI · Design Systems
-                  </p>
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
+          {/* Right Column: 3D Floating Coding Dashboard + Glass Cards */}
+          <div className="lg:col-span-7">
+            <HeroDashboardVisual />
+          </div>
         </div>
       </div>
     </section>
