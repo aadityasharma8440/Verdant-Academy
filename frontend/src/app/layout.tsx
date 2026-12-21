@@ -4,30 +4,48 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://corecraftlearn.vercel.app"),
+  alternates: {
+    canonical: "/",
+  },
   title: {
-    default: "CoreCraft — Online Courses & Practical Skill Building",
+    default: "CoreCraft — Learn. Create. Master.",
     template: "%s | CoreCraft",
   },
   description:
-    "Explore expert-led courses in web development, programming, UI/UX design, data science, and business. Develop practical skills at your own pace.",
+    "Explore expert-led online courses in web development, programming, UI/UX design, data science, and business. Build practical, job-ready skills with guided projects and verifiable certificates.",
   icons: {
-    icon: "/images/corecraft-logo.jpg",
-    apple: "/images/corecraft-logo.jpg",
+    icon: [
+      { url: "/images/corecraft-logo.jpg", type: "image/jpeg" },
+    ],
+    shortcut: "/images/corecraft-logo.jpg",
+    apple: [
+      { url: "/images/corecraft-logo.jpg", sizes: "180x180", type: "image/jpeg" },
+    ],
   },
   openGraph: {
-    title: "CoreCraft — Online Courses & Practical Skill Building",
+    title: "CoreCraft — Learn. Create. Master.",
     description:
-      "Explore expert-led courses, develop practical skills, and take the next step in your professional journey.",
+      "Explore expert-led online courses and develop practical, job-ready skills through hands-on learning, guided projects, and verifiable certificates.",
+    url: "https://corecraftlearn.vercel.app",
     siteName: "CoreCraft",
+    locale: "en_US",
     type: "website",
     images: [
       {
-        url: "/images/corecraft-logo.jpg",
-        width: 800,
-        height: 800,
-        alt: "CoreCraft Learning Platform",
+        url: "/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "CoreCraft — Learn. Create. Master.",
+        type: "image/png",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CoreCraft — Learn. Create. Master.",
+    description:
+      "Explore expert-led online courses and develop practical, job-ready skills through hands-on learning, guided projects, and verifiable certificates.",
+    images: ["/images/og-image.png"],
   },
 };
 
