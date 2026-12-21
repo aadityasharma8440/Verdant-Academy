@@ -1,20 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Bell,
   Building,
   Check,
+  Loader2,
   Mail,
   Palette,
   RefreshCw,
   Save,
   Sliders,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmationDialog } from "@/components/common/ConfirmationDialog";
 import { useAdmin } from "@/providers/AdminProvider";
+import {
+  fetchPublicPlatformSettings,
+  updatePlatformContactSettings,
+} from "@/lib/services/settings.service";
 
 export function AdminSettingsView() {
   const { settings, updateSettings, resetDemoData } = useAdmin();
@@ -28,9 +34,33 @@ export function AdminSettingsView() {
   const [tagline, setTagline] = useState(settings.tagline);
   const [supportEmail, setSupportEmail] = useState(settings.supportEmail);
   const [contactPhone, setContactPhone] = useState(settings.contactPhone);
+  const [contactHours, setContactHours] = useState(
+    "Monday – Friday, 9:00 AM – 5:30 PM PT"
+  );
   const [address, setAddress] = useState(settings.address);
+  const [responseTimeNote, setResponseTimeNote] = useState(
+    "We respond to learner inquiries within one business day and instructor partnership notes within 48 hours."
+  );
+  const [isSavingContact, setIsSavingContact] = useState(false);
   const [currency, setCurrency] = useState(settings.currency);
   const [timezone, setTimezone] = useState(settings.defaultTimezone);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicPlatformSettings().then((data) => {
+      if (!active || !data) return;
+      if (data.supportEmail !== undefined) setSupportEmail(data.supportEmail);
+      if (data.contactPhone !== undefined) setContactPhone(data.contactPhone);
+      if (data.contactHours !== undefined) setContactHours(data.contactHours);
+      if (data.address !== undefined) setAddress(data.address);
+      if (data.responseTimeNote !== undefined) {
+        setResponseTimeNote(data.responseTimeNote);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Toggles
   const [courseApprovalRequired, setCourseApprovalRequired] = useState(
@@ -58,27 +88,43 @@ export function AdminSettingsView() {
 
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
-  const handleSaveAll = (e: React.FormEvent) => {
+  const handleSaveAll = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateSettings({
-      platformName,
-      tagline,
-      supportEmail,
-      contactPhone,
-      address,
-      currency,
-      defaultTimezone: timezone,
-      courseApprovalRequired,
-      allowInstructorRegistration: allowInstructorReg,
-      allowCourseReviews: allowReviews,
-      maintenanceMode,
-      emailNotifications: {
-        newOrders: notifOrders,
-        newApplications: notifApps,
-        newSubmissions: notifSubmissions,
-        systemAlerts: notifAlerts,
-      },
-    });
+    try {
+      setIsSavingContact(true);
+      await updatePlatformContactSettings({
+        supportEmail: supportEmail.trim(),
+        contactPhone: contactPhone.trim(),
+        contactHours: contactHours.trim(),
+        address: address.trim(),
+        responseTimeNote: responseTimeNote.trim(),
+      });
+      updateSettings({
+        platformName,
+        tagline,
+        supportEmail: supportEmail.trim(),
+        contactPhone: contactPhone.trim(),
+        address: address.trim(),
+        currency,
+        defaultTimezone: timezone,
+        courseApprovalRequired,
+        allowInstructorRegistration: allowInstructorReg,
+        allowCourseReviews: allowReviews,
+        maintenanceMode,
+        emailNotifications: {
+          newOrders: notifOrders,
+          newApplications: notifApps,
+          newSubmissions: notifSubmissions,
+          systemAlerts: notifAlerts,
+        },
+      });
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to save contact settings.";
+      toast.error(msg);
+    } finally {
+      setIsSavingContact(false);
+    }
   };
 
   return (
@@ -91,8 +137,12 @@ export function AdminSettingsView() {
             Customize system branding, business metadata, automated review gates, and demo datasets.
           </p>
         </div>
-        <Button onClick={handleSaveAll} size="sm" className="gap-1.5">
-          <Save className="h-4 w-4" />
+        <Button onClick={handleSaveAll} size="sm" disabled={isSavingContact} className="gap-1.5">
+          {isSavingContact ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
           Save Configurations
         </Button>
       </div>
@@ -338,36 +388,59 @@ export function AdminSettingsView() {
             {activeTab === "contact" && (
               <div className="space-y-4">
                 <div>
-                  <h2 className="text-base font-bold text-[#1F2937]">Corporate Contact Coordinates</h2>
+                  <h2 className="text-base font-bold text-[#1F2937]">Public Contact Information</h2>
                   <p className="text-xs text-[#6B7280]">
-                    Official support addresses published in footers, invoices, and legal disclosures.
+                    Changes saved here update live on the public Contact Us page (/contact) immediately.
                   </p>
                 </div>
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <label className="font-semibold text-[#374151]">Customer Support Email</label>
+                    <label className="font-semibold text-[#374151]">Support Email / Gmail</label>
                     <Input
                       type="email"
                       value={supportEmail}
                       onChange={(e) => setSupportEmail(e.target.value)}
+                      placeholder="support@yourdomain.com"
                       className="mt-1"
                     />
                   </div>
-                  <div>
-                    <label className="font-semibold text-[#374151]">Toll-Free Helpdesk Phone</label>
-                    <Input
-                      value={contactPhone}
-                      onChange={(e) => setContactPhone(e.target.value)}
-                      className="mt-1"
-                    />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="font-semibold text-[#374151]">Phone Number</label>
+                      <Input
+                        value={contactPhone}
+                        onChange={(e) => setContactPhone(e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="mt-1"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-semibold text-[#374151]">Support Hours</label>
+                      <Input
+                        value={contactHours}
+                        onChange={(e) => setContactHours(e.target.value)}
+                        placeholder="Monday – Friday, 9:00 AM – 6:00 PM IST"
+                        className="mt-1"
+                      />
+                    </div>
                   </div>
                   <div>
-                    <label className="font-semibold text-[#374151]">Corporate Headquarters Address</label>
+                    <label className="font-semibold text-[#374151]">Office Address</label>
                     <textarea
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       rows={3}
+                      placeholder={"Line 1\nCity, State, Postal Code"}
+                      className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] p-2.5 text-xs text-[#1F2937] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-[#374151]">Typical Response Time Note</label>
+                    <textarea
+                      value={responseTimeNote}
+                      onChange={(e) => setResponseTimeNote(e.target.value)}
+                      rows={2}
                       className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] p-2.5 text-xs text-[#1F2937] focus:outline-none"
                     />
                   </div>
@@ -474,8 +547,12 @@ export function AdminSettingsView() {
             )}
 
             <div className="flex justify-end border-t border-[#E5E7EB] pt-4">
-              <Button type="submit" className="gap-1.5">
-                <Check className="h-4 w-4" />
+              <Button type="submit" disabled={isSavingContact} className="gap-1.5">
+                {isSavingContact ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Check className="h-4 w-4" />
+                )}
                 Save Changes
               </Button>
             </div>
