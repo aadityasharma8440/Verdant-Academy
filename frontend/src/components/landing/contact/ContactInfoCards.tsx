@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Check, Clock, Copy, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
+import { toast } from "sonner";
 import { StaggerGrid, StaggerItem } from "@/components/common/animations/StaggerGrid";
 import { SITE_CONFIG } from "@/config/site";
 import { fetchPublicPlatformSettings } from "@/lib/services/settings.service";
@@ -25,6 +26,22 @@ const DEFAULT_CONTACT_STATE: ContactDisplayState = {
 
 export function ContactInfoCards() {
   const [contact, setContact] = useState<ContactDisplayState>(DEFAULT_CONTACT_STATE);
+  const [copiedField, setCopiedField] = useState<"email" | "phone" | null>(null);
+
+  const handleCopy = async (value: string, field: "email" | "phone") => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      toast.success(
+        field === "email"
+          ? "Email address copied!"
+          : "Phone number copied!"
+      );
+      window.setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      toast.error("Unable to copy. Please copy manually.");
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -57,7 +74,7 @@ export function ContactInfoCards() {
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#6B8F71]">
               <Mail className="h-5 w-5" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-[#1F2937]">
                 Email Information
               </h2>
@@ -70,6 +87,34 @@ export function ContactInfoCards() {
               >
                 {contact.email}
               </a>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <a
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#D5E1D7] bg-[#EEF3EE] px-2.5 py-1 text-xs font-medium text-[#2F4835] transition-colors hover:bg-[#DFE9E0]"
+                >
+                  Open in Gmail
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(contact.email, "email")}
+                  className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#F9FAF9] hover:text-[#1F2937]"
+                >
+                  {copiedField === "email" ? (
+                    <>
+                      <Check className="h-3 w-3 text-[#16A34A]" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -81,17 +126,37 @@ export function ContactInfoCards() {
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[#D5E1D7] bg-[#EEF3EE] text-[#6B8F71]">
               <Phone className="h-5 w-5" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-[#1F2937]">
                 Phone Information
               </h2>
               <p className="mt-1 text-sm text-[#6B7280]">{contact.hours}</p>
-              <a
-                href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
-                className="text-sm font-medium text-[#1F2937] hover:text-[#6B8F71] hover:underline"
-              >
-                {contact.phone}
-              </a>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <a
+                  href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
+                  className="text-sm font-medium text-[#1F2937] hover:text-[#6B8F71] hover:underline"
+                >
+                  {contact.phone}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(contact.phone, "phone")}
+                  aria-label="Copy phone number"
+                  className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-white px-2 py-0.5 text-[11px] font-medium text-[#4B5563] transition-colors hover:bg-[#F9FAF9] hover:text-[#1F2937]"
+                >
+                  {copiedField === "phone" ? (
+                    <>
+                      <Check className="h-3 w-3 text-[#16A34A]" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
