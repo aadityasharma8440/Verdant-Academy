@@ -31,13 +31,30 @@ export function ContactForm() {
   });
 
   const onSubmit = async (values: ContactFormValues) => {
-    setSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    setSubmitting(false);
-    toast.success(
-      `Thanks, ${values.fullName}! Your message has been received in this frontend demo.`
-    );
-    reset();
+    try {
+      setSubmitting(true);
+      const res = await fetch("/api/v1/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json?.message || "Failed to send message. Please try again.");
+      }
+      toast.success(
+        `Thanks, ${values.fullName}! Your message has been sent to our support team.`
+      );
+      reset();
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while sending your message.";
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -111,7 +128,7 @@ export function ContactForm() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <p className="text-xs text-[#6B7280]">
-          Demo mode: form validates locally with no backend request.
+          Messages are sent directly to our support team.
         </p>
         <MagneticButton disabled={submitting}>
           <Button

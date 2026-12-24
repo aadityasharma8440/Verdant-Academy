@@ -28,6 +28,7 @@ const bannersRoutes = require("./modules/banners/banners.routes");
 const supportRoutes = require("./modules/support/support.routes");
 const instructorApplicationsRoutes = require("./modules/instructorApplications/instructorApplications.routes");
 const settingsRoutes = require("./modules/settings/settings.routes");
+const contactRoutes = require("./modules/contact/contact.routes");
 
 const router = express.Router();
 
@@ -132,6 +133,9 @@ router.use("/instructor-applications", instructorApplicationsRoutes);
 
 // Platform public settings (Public read, Admin update)
 router.use("/settings", settingsRoutes);
+
+// Public contact form inquiries (Public submit, Admin list)
+router.use("/contact", contactRoutes);
 
 module.exports = router;
 

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone, Globe, Share2, MessageSquare } from "lucide-react";
+import { Globe, Share2, MessageSquare } from "lucide-react";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { CurrencySwitcher } from "@/components/common/CurrencySwitcher";
+import { FooterContactList } from "@/components/landing/layout/FooterContactList";
 import { SITE_CONFIG } from "@/config/site";
 
 export function Footer() {
@@ -82,34 +83,12 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: Contact */}
+          {/* Column 4: Contact (synced with Contact page & Admin Settings) */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-[#1F2937]">
               Contact
             </h3>
-            <ul className="mt-4 space-y-3 text-sm text-[#6B7280]">
-              <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#6B8F71]" />
-                <a
-                  href={`mailto:${SITE_CONFIG.contact.email}`}
-                  className="hover:text-[#6B8F71]"
-                >
-                  {SITE_CONFIG.contact.email}
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#6B8F71]" />
-                <span>{SITE_CONFIG.contact.phone}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#6B8F71]" />
-                <span>
-                  {SITE_CONFIG.contact.addressLine1}
-                  <br />
-                  {SITE_CONFIG.contact.addressLine2}
-                </span>
-              </li>
-            </ul>
+            <FooterContactList />
           </div>
         </div>
 
