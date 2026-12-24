@@ -19,8 +19,8 @@ function validateRegisterStudent(data = {}) {
     errors.push("Please provide a valid email address.");
   }
 
-  if (!password || password.length < 6) {
-    errors.push("Password must be at least 6 characters long.");
+  if (!password || password.length < 8) {
+    errors.push("Password must be at least 8 characters long.");
   }
 
   if (confirmPassword && confirmPassword !== password) {
@@ -73,8 +73,8 @@ function validateChangePassword(data = {}) {
     errors.push("Current password is required.");
   }
 
-  if (!newPassword || newPassword.length < 6) {
-    errors.push("New password must be at least 6 characters long.");
+  if (!newPassword || newPassword.length < 8) {
+    errors.push("New password must be at least 8 characters long.");
   }
 
   if (confirmPassword && confirmPassword !== newPassword) {
@@ -119,8 +119,8 @@ function validateResetPassword(data = {}) {
     errors.push("Password reset token is required.");
   }
 
-  if (!newPassword || newPassword.length < 6) {
-    errors.push("New password must be at least 6 characters long.");
+  if (!newPassword || newPassword.length < 8) {
+    errors.push("New password must be at least 8 characters long.");
   }
 
   if (confirmPassword && confirmPassword !== newPassword) {

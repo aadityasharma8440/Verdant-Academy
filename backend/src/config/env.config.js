@@ -44,7 +44,7 @@ function resolveMongoUri() {
   try {
     const parsed = new URL(process.env.MONGODB_URI);
     const currentDb = parsed.pathname.replace(/^\//, "");
-    const testDb = currentDb ? `${currentDb}_test` : "verdant_academy_test";
+    const testDb = currentDb ? `${currentDb}_test` : "corecraft_test";
     parsed.pathname = `/${testDb}`;
     return parsed.toString();
   } catch {
@@ -61,7 +61,7 @@ const env = Object.freeze({
   ADMIN_NAME: process.env.ADMIN_NAME || "Platform Administrator",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@corecraft.com",
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
-  SESSION_SECRET: process.env.SESSION_SECRET || "dev_secret_verdant_academy_session_2026_secure",
+  SESSION_SECRET: process.env.SESSION_SECRET || "dev_secret_corecraft_session_2026_secure",
   SESSION_COOKIE_NAME: process.env.SESSION_COOKIE_NAME || "verdant_session",
   SESSION_TTL_DAYS: parseInt(process.env.SESSION_TTL_DAYS, 10) || 7,
   DNS_SERVERS: process.env.DNS_SERVERS
@@ -81,7 +81,7 @@ const env = Object.freeze({
     process.env.EMAIL_NOTIFICATION_ENABLED !== undefined
       ? process.env.EMAIL_NOTIFICATION_ENABLED === "true" || process.env.EMAIL_NOTIFICATION_ENABLED === "1"
       : true,
-  PAYMENT_WEBHOOK_SECRET: process.env.PAYMENT_WEBHOOK_SECRET || "dev_webhook_secret_verdant_commerce_2026_secure",
+  PAYMENT_WEBHOOK_SECRET: process.env.PAYMENT_WEBHOOK_SECRET || "dev_webhook_secret_corecraft_commerce_2026_secure",
   PAYMENT_DEFAULT_PROVIDER: process.env.PAYMENT_DEFAULT_PROVIDER || "simulated",
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || "",
   GEMINI_MODEL: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",

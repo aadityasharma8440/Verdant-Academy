@@ -1,7 +1,7 @@
 {
-  "name": "verdant-academy-backend",
+  "name": "corecraft-backend",
   "version": "1.0.0",
-  "description": "Modular REST API for Verdant Academy Online Course Platform",
+  "description": "Modular REST API for CoreCraft Online Course Platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -14,12 +14,12 @@
     "db:restore": "node scripts/restoreDatabase.js"
   },
   "keywords": [
-    "verdant-academy",
+    "corecraft",
     "express",
     "lms",
     "backend"
   ],
-  "author": "Verdant Academy Team",
+  "author": "CoreCraft Team",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",

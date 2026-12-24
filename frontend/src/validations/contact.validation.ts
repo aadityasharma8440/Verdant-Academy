@@ -13,7 +13,7 @@ export const contactSchema = z.object({
   message: z
     .string()
     .trim()
-    .min(15, "Please include at least 15 characters in your message."),
+    .min(10, "Please include at least 10 characters in your message."),
 });
 
 export type ContactFormValues = z.infer<typeof contactSchema>;

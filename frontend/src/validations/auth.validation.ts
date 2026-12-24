@@ -110,7 +110,7 @@ export type FirstLoginPasswordFormValues = z.infer<typeof firstLoginPasswordSche
 export const provisionUserSchema = z.object({
   fullName: z.string().trim().min(2, "Name must be at least 2 characters."),
   email: z.string().trim().email("Please enter a valid email address."),
-  tempPassword: z.string().min(6, "Temporary password must be at least 6 characters."),
+  tempPassword: z.string().min(8, "Temporary password must be at least 8 characters."),
   role: z.enum(["instructor", "admin"]).default("instructor"),
 });
 

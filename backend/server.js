@@ -13,7 +13,7 @@ async function startServer() {
 
     server.listen(env.PORT, () => {
       console.log("==================================================");
-      console.log("   Verdant Academy REST API Server Started");
+      console.log("   CoreCraft REST API Server Started");
       console.log("==================================================");
       console.log(` * Environment:  ${env.NODE_ENV}`);
       console.log(` * Port:         ${env.PORT}`);

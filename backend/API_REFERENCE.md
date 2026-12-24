@@ -1,8 +1,8 @@
-# Verdant Academy REST API Reference & Operational Guide
+# CoreCraft REST API Reference & Operational Guide
 
 ## 1. Overview & Architecture
 
-The Verdant Academy REST API is built on **Node.js**, **Express**, and **MongoDB (Mongoose)**, following a modular domain-driven architecture.
+The CoreCraft REST API is built on **Node.js**, **Express**, and **MongoDB (Mongoose)**, following a modular domain-driven architecture.
 
 ### Key Architectural Pillars
 - **Authentication**: Session-based with cryptographically secure opaque tokens hashed via SHA-256 and stored in MongoDB. Delivered via `HttpOnly`, `SameSite=Lax` cookies with `Bearer` Authorization fallback.
@@ -259,8 +259,8 @@ npm test
 ### Containerization with Docker
 ```bash
 # Build Docker image
-docker build -t verdant-academy-backend ./backend
+docker build -t corecraft-backend ./backend
 
 # Run container
-docker run -p 5000:5000 --env-file backend/.env verdant-academy-backend
+docker run -p 5000:5000 --env-file backend/.env corecraft-backend
 ```
