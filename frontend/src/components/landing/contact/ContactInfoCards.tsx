@@ -65,6 +65,11 @@ export function ContactInfoCards() {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    contact.email
+  )}`;
+  const mapsUrl =
+    "https://www.google.com/maps/search/?api=1&query=26.894361,75.746611";
 
   return (
     <StaggerGrid className="space-y-4">
@@ -82,14 +87,16 @@ export function ContactInfoCards() {
                 General &amp; learner support:
               </p>
               <a
-                href={`mailto:${contact.email}`}
+                href={gmailComposeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="break-all text-sm font-medium text-[#6B8F71] hover:underline"
               >
                 {contact.email}
               </a>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <a
-                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}`}
+                  href={gmailComposeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#D5E1D7] bg-[#EEF3EE] px-2.5 py-1 text-xs font-medium text-[#2F4835] transition-colors hover:bg-[#DFE9E0]"
@@ -172,14 +179,19 @@ export function ContactInfoCards() {
               <h2 className="text-sm font-semibold text-[#1F2937]">
                 Office Address
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[#6B7280]">
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 block text-sm leading-relaxed text-[#6B7280] transition-colors hover:text-[#6B8F71] hover:underline"
+              >
                 {addressLines.map((line, idx) => (
                   <span key={`${line}-${idx}`}>
                     {line}
                     {idx < addressLines.length - 1 && <br />}
                   </span>
                 ))}
-              </p>
+              </a>
             </div>
           </div>
         </div>

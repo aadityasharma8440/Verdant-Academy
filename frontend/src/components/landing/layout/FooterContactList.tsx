@@ -39,14 +39,21 @@ export function FooterContactList() {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    contact.email
+  )}`;
+  const mapsUrl =
+    "https://www.google.com/maps/search/?api=1&query=26.894361,75.746611";
 
   return (
     <ul className="mt-4 space-y-3 text-sm text-[#6B7280]">
       <li className="flex items-start gap-2.5">
         <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#6B8F71]" />
         <a
-          href={`mailto:${contact.email}`}
-          className="break-all hover:text-[#6B8F71]"
+          href={gmailComposeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all hover:text-[#6B8F71] hover:underline"
         >
           {contact.email}
         </a>
@@ -55,21 +62,26 @@ export function FooterContactList() {
         <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#6B8F71]" />
         <a
           href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
-          className="hover:text-[#6B8F71]"
+          className="hover:text-[#6B8F71] hover:underline"
         >
           {contact.phone}
         </a>
       </li>
       <li className="flex items-start gap-2.5">
         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#6B8F71]" />
-        <span>
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="transition-colors hover:text-[#6B8F71] hover:underline"
+        >
           {addressLines.map((line, idx) => (
             <span key={`${line}-${idx}`}>
               {line}
               {idx < addressLines.length - 1 && <br />}
             </span>
           ))}
-        </span>
+        </a>
       </li>
     </ul>
   );
