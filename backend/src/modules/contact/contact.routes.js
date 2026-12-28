@@ -100,23 +100,27 @@ router.post(
         });
     }
 
-    // Notify admins in-app
-    try {
-      const admins = await User.find({ role: USER_ROLES.ADMIN }).lean();
-      for (const admin of admins) {
-        await notificationsService.sendNotification({
-          recipient: admin._id,
-          recipientEmail: admin.email,
-          recipientName: admin.name,
-          title: `New Contact Message: ${subject}`,
-          message: `${fullName} (${email}) sent: ${message.slice(0, 140)}${message.length > 140 ? "..." : ""}`,
-          type: "info",
-          href: "/admin/support",
-        });
-      }
-    } catch (err) {
-      console.warn("[CONTACT] Failed to notify admins:", err.message);
-    }
+    // Notify admins in-app + email asynchronously so SMTP latency never blocks the response
+    User.find({ role: USER_ROLES.ADMIN })
+      .lean()
+      .then((admins) =>
+        Promise.allSettled(
+          admins.map((admin) =>
+            notificationsService.sendNotification({
+              recipient: admin._id,
+              recipientEmail: admin.email,
+              recipientName: admin.name,
+              title: `New Contact Message: ${subject}`,
+              message: `${fullName} (${email}) sent: ${message.slice(0, 140)}${message.length > 140 ? "..." : ""}`,
+              type: "info",
+              href: "/admin/support",
+            })
+          )
+        )
+      )
+      .catch((err) => {
+        console.warn("[CONTACT] Failed to notify admins:", err.message);
+      });
 
     return ApiResponse.success(
       res,

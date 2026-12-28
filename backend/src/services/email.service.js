@@ -19,6 +19,9 @@ if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) {
         user: env.GMAIL_USER,
         pass: env.GMAIL_APP_PASSWORD,
       },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
     });
   } catch (err) {
     logger.warn(`[EMAIL] Failed to initialize Gmail SMTP transporter: ${err.message}`);

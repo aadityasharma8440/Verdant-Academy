@@ -34,6 +34,8 @@ export function ContactForm() {
   });
 
   const onSubmit = async (values: ContactFormValues) => {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     try {
       setSubmitting(true);
       setSubmitStatus(null);
@@ -41,6 +43,7 @@ export function ContactForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
+        signal: controller.signal,
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -52,12 +55,15 @@ export function ContactForm() {
       reset();
     } catch (err: unknown) {
       const msg =
-        err instanceof Error
+        err instanceof DOMException && err.name === "AbortError"
+          ? "Request timed out. Please try again or email us directly."
+          : err instanceof Error
           ? err.message
           : "Something went wrong while sending your message.";
       setSubmitStatus({ type: "error", message: msg });
       toast.error(msg);
     } finally {
+      window.clearTimeout(timeoutId);
       setSubmitting(false);
     }
   };
