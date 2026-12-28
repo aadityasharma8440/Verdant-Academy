@@ -185,6 +185,12 @@ export function NotificationDropdown({
                     day: "numeric",
                   })
                 : "";
+              const resolvedHref =
+                item.href === "/admin/support" &&
+                typeof item.title === "string" &&
+                item.title.startsWith("New Contact Message:")
+                  ? "/admin/support?tab=inquiries"
+                  : item.href || allNotificationsHref;
 
               return (
                 <DropdownMenuItem
@@ -194,9 +200,9 @@ export function NotificationDropdown({
                     "flex flex-col items-start gap-1 rounded-none px-4 py-3 cursor-pointer",
                     !item.isRead && "bg-[#FEF2F2]/30 dark:bg-[#151921]"
                   )}
-                  onClick={() => handleMarkRead(itemId)}
+                  onSelect={() => handleMarkRead(itemId)}
                 >
-                  <Link href={item.href || allNotificationsHref} className="w-full">
+                  <Link href={resolvedHref} className="w-full">
                     <div className="flex w-full items-center justify-between">
                       <span className="text-xs font-semibold text-[#1F2937] dark:text-[#E5E7EB] line-clamp-1">
                         {item.title}

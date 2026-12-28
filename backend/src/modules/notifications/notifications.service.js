@@ -91,18 +91,6 @@ async function markNotificationRead(notificationId, userId) {
   notif.readAt = new Date();
   await notif.save();
 
-  // Push live in-app notification over SSE if user is connected
-  realtimeService.emitToUser(recipientId, "notification", {
-    _id: notif._id.toString(),
-    id: notif._id.toString(),
-    title: notif.title,
-    message: notif.message,
-    type: notif.type,
-    href: notif.href,
-    isRead: false,
-    createdAt: notif.createdAt,
-  });
-
   return notif;
 }
 

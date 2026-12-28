@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const ContactMessage = require("../../models/ContactMessage.model");
 const PlatformSetting = require("../../models/PlatformSetting.model");
 const User = require("../../models/User.model");
@@ -113,7 +114,7 @@ router.post(
               title: `New Contact Message: ${subject}`,
               message: `${fullName} (${email}) sent: ${message.slice(0, 140)}${message.length > 140 ? "..." : ""}`,
               type: "info",
-              href: "/admin/support",
+              href: "/admin/support?tab=inquiries",
             })
           )
         )
@@ -149,6 +150,66 @@ router.get(
       200,
       "Contact messages retrieved successfully.",
       items
+    );
+  })
+);
+
+/**
+ * PATCH /api/v1/contact/:id/status
+ * Admin only: update status of a guest contact message (new, read, replied)
+ */
+router.patch(
+  "/:id/status",
+  authenticate,
+  authorize(USER_ROLES.ADMIN),
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw ApiError.badRequest("Invalid contact message ID.");
+    }
+    const status = String(req.body?.status || "").trim().toLowerCase();
+    if (!["new", "read", "replied"].includes(status)) {
+      throw ApiError.badRequest("Invalid status. Allowed: new, read, replied.");
+    }
+    const updated = await ContactMessage.findByIdAndUpdate(
+      id,
+      { $set: { status } },
+      { new: true }
+    ).lean();
+    if (!updated) {
+      throw ApiError.notFound("Contact message not found.");
+    }
+    return ApiResponse.success(
+      res,
+      200,
+      "Contact message status updated.",
+      updated
+    );
+  })
+);
+
+/**
+ * DELETE /api/v1/contact/:id
+ * Admin only: delete a guest contact message
+ */
+router.delete(
+  "/:id",
+  authenticate,
+  authorize(USER_ROLES.ADMIN),
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw ApiError.badRequest("Invalid contact message ID.");
+    }
+    const deleted = await ContactMessage.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      throw ApiError.notFound("Contact message not found.");
+    }
+    return ApiResponse.success(
+      res,
+      200,
+      "Contact message deleted successfully.",
+      { id: deleted._id }
     );
   })
 );

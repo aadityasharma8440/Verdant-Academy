@@ -2,13 +2,22 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminImage } from "@/components/admin/AdminImage";
+import { useSearchParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
   Eye,
+  Inbox,
+  LifeBuoy,
   RefreshCw,
   RotateCcw,
   Search,
   Send,
+  Trash2,
   X,
   XCircle,
 } from "lucide-react";
@@ -41,7 +50,21 @@ import type { AdminSupportTicket, TicketPriority, TicketStatus } from "@/types";
 
 const ITEMS_PER_PAGE = 7;
 
+interface ContactMessageItem {
+  _id: string;
+  fullName: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: "new" | "read" | "replied";
+  createdAt?: string;
+}
+
 export function AdminSupportView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlTab = searchParams.get("tab") === "inquiries" ? "inquiries" : "tickets";
+
   const {
     tickets: fallbackTickets,
     replyTicket: fallbackReply,
@@ -49,9 +72,30 @@ export function AdminSupportView() {
     reopenTicket: fallbackReopen,
   } = useAdmin();
 
+  const [activeTab, setActiveTab] = useState<"tickets" | "inquiries">(urlTab);
+
+  useEffect(() => {
+    setActiveTab(urlTab);
+  }, [urlTab]);
+
+  const handleTabChange = (tab: "tickets" | "inquiries") => {
+    setActiveTab(tab);
+    const nextUrl = tab === "inquiries" ? "/admin/support?tab=inquiries" : "/admin/support";
+    router.replace(nextUrl, { scroll: false });
+  };
+
   const [liveTickets, setLiveTickets] = useState<SupportTicketItem[] | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Guest Contact Inquiries state
+  const [inquiries, setInquiries] = useState<ContactMessageItem[]>([]);
+  const [inquiriesLoading, setInquiriesLoading] = useState<boolean>(true);
+  const [inquiriesError, setInquiriesError] = useState<string | null>(null);
+  const [inquirySearch, setInquirySearch] = useState("");
+  const [inquiryStatusFilter, setInquiryStatusFilter] = useState("all");
+  const [activeInquiry, setActiveInquiry] = useState<ContactMessageItem | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -60,6 +104,107 @@ export function AdminSupportView() {
 
   const [activeTicket, setActiveTicket] = useState<AdminSupportTicket | null>(null);
   const [replyText, setReplyText] = useState("");
+
+  const loadInquiries = useCallback(async () => {
+    try {
+      setInquiriesLoading(true);
+      setInquiriesError(null);
+      const res = await fetch("/api/v1/contact", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json?.message || "Failed to load guest inquiries.");
+      }
+      setInquiries(Array.isArray(json?.data) ? json.data : []);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to load guest inquiries.";
+      setInquiriesError(msg);
+    } finally {
+      setInquiriesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadInquiries();
+  }, [loadInquiries]);
+
+  const updateInquiryStatus = async (id: string, status: "new" | "read" | "replied") => {
+    try {
+      const res = await fetch(`/api/v1/contact/${id}/status`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json?.message || "Failed to update inquiry status.");
+      }
+      setInquiries((prev) => prev.map((item) => (item._id === id ? { ...item, status } : item)));
+      setActiveInquiry((prev) => (prev && prev._id === id ? { ...prev, status } : prev));
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to update status.");
+    }
+  };
+
+  const deleteInquiry = async (id: string) => {
+    try {
+      const res = await fetch(`/api/v1/contact/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json?.message || "Failed to delete inquiry.");
+      }
+      setInquiries((prev) => prev.filter((item) => item._id !== id));
+      setActiveInquiry((prev) => (prev && prev._id === id ? null : prev));
+      toast.success("Guest inquiry deleted.");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete inquiry.");
+    }
+  };
+
+  const handleOpenInquiry = (item: ContactMessageItem) => {
+    setActiveInquiry(item);
+    setCopiedEmail(false);
+    if (item.status === "new") {
+      updateInquiryStatus(item._id, "read");
+    }
+  };
+
+  const handleCopyInquiryEmail = async (email: string) => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopiedEmail(true);
+      toast.success("Email address copied!");
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      toast.error("Unable to copy email.");
+    }
+  };
+
+  const newInquiriesCount = useMemo(
+    () => inquiries.filter((i) => i.status === "new").length,
+    [inquiries]
+  );
+
+  const filteredInquiries = useMemo(() => {
+    const q = inquirySearch.toLowerCase().trim();
+    return inquiries.filter((item) => {
+      const matchSearch =
+        !q ||
+        item.fullName.toLowerCase().includes(q) ||
+        item.email.toLowerCase().includes(q) ||
+        item.subject.toLowerCase().includes(q) ||
+        item.message.toLowerCase().includes(q);
+      const matchStatus = inquiryStatusFilter === "all" || item.status === inquiryStatusFilter;
+      return matchSearch && matchStatus;
+    });
+  }, [inquiries, inquirySearch, inquiryStatusFilter]);
 
   const loadTickets = useCallback(async () => {
     try {
@@ -221,27 +366,89 @@ export function AdminSupportView() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1F2937]">Helpdesk & Support Tickets</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-[#1F2937]">Helpdesk & Support</h1>
           <p className="mt-1 text-sm text-[#6B7280]">
-            Resolve student and instructor inquiries, dispatch administrative replies, and maintain resolution SLAs.
+            Manage student/instructor support tickets and guest contact form inquiries separately.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge className="bg-[#EEF3EE] text-[#3B5941] text-xs">
-            {ticketsList.filter((t) => t.status !== "Closed").length} Open Tickets
-          </Badge>
+          {activeTab === "tickets" ? (
+            <Badge className="bg-[#EEF3EE] text-[#3B5941] text-xs">
+              {ticketsList.filter((t) => t.status !== "Closed").length} Open Tickets
+            </Badge>
+          ) : (
+            <Badge className="bg-[#EEF3EE] text-[#3B5941] text-xs">
+              {newInquiriesCount} New Inquiries
+            </Badge>
+          )}
           <Button
             variant="ghost"
             size="sm"
-            onClick={loadTickets}
-            disabled={isLoading}
+            onClick={() => (activeTab === "tickets" ? loadTickets() : loadInquiries())}
+            disabled={activeTab === "tickets" ? isLoading : inquiriesLoading}
             className="h-9 px-2 text-[#6B7280]"
-            title="Refresh tickets"
+            title="Refresh"
           >
-            <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`h-4 w-4 ${
+                (activeTab === "tickets" ? isLoading : inquiriesLoading) ? "animate-spin" : ""
+              }`}
+            />
           </Button>
         </div>
       </div>
+
+      {/* Section Tabs: Support Tickets vs Guest Inquiries */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E7EB] pb-3">
+        <button
+          type="button"
+          onClick={() => handleTabChange("tickets")}
+          className={`inline-flex items-center gap-2 rounded-[8px] px-4 py-2 text-sm font-medium transition-colors ${
+            activeTab === "tickets"
+              ? "bg-[#6B8F71] text-white shadow-xs"
+              : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F9FAF9] hover:text-[#1F2937]"
+          }`}
+        >
+          <LifeBuoy className="h-4 w-4" />
+          Support Tickets
+          <span
+            className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+              activeTab === "tickets"
+                ? "bg-white/20 text-white"
+                : "bg-[#EEF3EE] text-[#3B5941]"
+            }`}
+          >
+            {ticketsList.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange("inquiries")}
+          className={`inline-flex items-center gap-2 rounded-[8px] px-4 py-2 text-sm font-medium transition-colors ${
+            activeTab === "inquiries"
+              ? "bg-[#6B8F71] text-white shadow-xs"
+              : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F9FAF9] hover:text-[#1F2937]"
+          }`}
+        >
+          <Inbox className="h-4 w-4" />
+          Guest Inquiries
+          <span
+            className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+              newInquiriesCount > 0
+                ? "bg-[#EF4444] text-white"
+                : activeTab === "inquiries"
+                ? "bg-white/20 text-white"
+                : "bg-[#F3F4F6] text-[#4B5563]"
+            }`}
+          >
+            {newInquiriesCount > 0 ? `${newInquiriesCount} new` : inquiries.length}
+          </span>
+        </button>
+      </div>
+
+      {activeTab === "tickets" ? (
+      <>
 
       {error && (
         <div className="flex items-center justify-between rounded-[8px] border border-[#FCA5A5] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
@@ -451,6 +658,276 @@ export function AdminSupportView() {
           onPageChange={setCurrentPage}
         />
       )}
+      </>
+      ) : (
+        <div className="space-y-4">
+          {inquiriesError && (
+            <div className="flex items-center justify-between rounded-[8px] border border-[#FCA5A5] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{inquiriesError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={loadInquiries}
+                className="font-semibold underline hover:text-[#991B1B]"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {/* Inquiries Filter Bar */}
+          <div className="flex flex-col flex-wrap gap-3 rounded-[12px] border border-[#E5E7EB] bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+              <Input
+                value={inquirySearch}
+                onChange={(e) => setInquirySearch(e.target.value)}
+                placeholder="Search guest name, email, subject..."
+                className="h-9 pl-9 text-xs"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 text-xs text-[#6B7280]">
+                <span className="font-medium">Status:</span>
+                <Select
+                  value={inquiryStatusFilter}
+                  onValueChange={setInquiryStatusFilter}
+                >
+                  <SelectTrigger className="h-9 min-w-[130px] text-xs">
+                    <SelectValue placeholder="All Statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="new">New</SelectItem>
+                    <SelectItem value="read">Read</SelectItem>
+                    <SelectItem value="replied">Replied</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {(inquirySearch || inquiryStatusFilter !== "all") && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setInquirySearch("");
+                    setInquiryStatusFilter("all");
+                  }}
+                  className="h-9 text-xs text-[#6B7280]"
+                >
+                  <X className="mr-1 h-3.5 w-3.5" />
+                  Reset Filters
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Guest Inquiries Table */}
+          <div className="overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-white shadow-xs">
+            {inquiriesLoading && inquiries.length === 0 ? (
+              <div className="p-10 text-center text-xs text-[#6B7280]">
+                Loading guest inquiries...
+              </div>
+            ) : filteredInquiries.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-[#E5E7EB] bg-[#F9FAF9] text-xs font-semibold uppercase text-[#6B7280]">
+                    <tr>
+                      <th className="px-4 py-3.5">Sender</th>
+                      <th className="px-4 py-3.5">Subject & Message</th>
+                      <th className="px-4 py-3.5">Date</th>
+                      <th className="px-4 py-3.5">Status</th>
+                      <th className="px-4 py-3.5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5E7EB]">
+                    {filteredInquiries.map((inq) => (
+                      <tr
+                        key={inq._id}
+                        className={`transition-colors hover:bg-[#F9FAF9]/75 ${
+                          inq.status === "new" ? "bg-[#EEF3EE]/35" : ""
+                        }`}
+                      >
+                        <td className="px-4 py-3.5">
+                          <p className="font-semibold text-[#1F2937]">{inq.fullName}</p>
+                          <a
+                            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(inq.email)}&su=${encodeURIComponent(`Re: ${inq.subject}`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-[#6B8F71] hover:underline"
+                          >
+                            {inq.email}
+                          </a>
+                        </td>
+                        <td className="max-w-[320px] px-4 py-3.5">
+                          <p className="truncate font-medium text-[#1F2937]">{inq.subject}</p>
+                          <p className="mt-0.5 truncate text-xs text-[#6B7280]">{inq.message}</p>
+                        </td>
+                        <td className="px-4 py-3.5 text-xs text-[#6B7280]">
+                          {inq.createdAt ? inq.createdAt.split("T")[0] : ""}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                              inq.status === "new"
+                                ? "bg-[#FEF2F2] text-[#DC2626]"
+                                : inq.status === "replied"
+                                ? "bg-[#EEF3EE] text-[#16A34A]"
+                                : "bg-[#F3F4F6] text-[#6B7280]"
+                            }`}
+                          >
+                            {inq.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleOpenInquiry(inq)}
+                              className="h-8 gap-1 px-2.5 text-xs text-[#6B7280] hover:text-[#1F2937]"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              View
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteInquiry(inq._id)}
+                              className="h-8 gap-1 px-2.5 text-xs text-[#DC2626] hover:bg-[#FEF2F2]"
+                              title="Delete inquiry"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                title="No guest inquiries found"
+                description="Messages submitted from the public Contact Us page will appear here separately from logged-in support tickets."
+              />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Guest Inquiry Detail Dialog */}
+      <Dialog
+        open={Boolean(activeInquiry)}
+        onOpenChange={(open) => !open && setActiveInquiry(null)}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <div className="flex items-center justify-between pr-6">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[#6B8F71]">
+                Guest Inquiry
+              </span>
+              <span
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                  activeInquiry?.status === "new"
+                    ? "bg-[#FEF2F2] text-[#DC2626]"
+                    : activeInquiry?.status === "replied"
+                    ? "bg-[#EEF3EE] text-[#16A34A]"
+                    : "bg-[#F3F4F6] text-[#6B7280]"
+                }`}
+              >
+                {activeInquiry?.status}
+              </span>
+            </div>
+            <DialogTitle className="text-base font-bold text-[#1F2937]">
+              {activeInquiry?.subject}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#6B7280]">
+              From <strong className="text-[#1F2937]">{activeInquiry?.fullName}</strong> (
+              {activeInquiry?.email}) on{" "}
+              {activeInquiry?.createdAt ? activeInquiry.createdAt.split("T")[0] : ""}
+            </DialogDescription>
+          </DialogHeader>
+
+          {activeInquiry && (
+            <div className="space-y-4">
+              <div className="whitespace-pre-wrap rounded-[8px] border border-[#E5E7EB] bg-[#F9FAF9] p-4 text-sm leading-relaxed text-[#374151]">
+                {activeInquiry.message}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                    activeInquiry.email
+                  )}&su=${encodeURIComponent(`Re: ${activeInquiry.subject}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => updateInquiryStatus(activeInquiry._id, "replied")}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[#6B8F71] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#58785E]"
+                >
+                  Reply in Gmail
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleCopyInquiryEmail(activeInquiry.email)}
+                  className="h-9 gap-1.5 text-xs"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#16A34A]" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy Email
+                    </>
+                  )}
+                </Button>
+                {activeInquiry.status !== "replied" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateInquiryStatus(activeInquiry._id, "replied")}
+                    className="h-9 gap-1.5 text-xs text-[#16A34A]"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Mark Replied
+                  </Button>
+                )}
+              </div>
+
+              <DialogFooter className="flex items-center justify-between border-t border-[#E5E7EB] pt-3 sm:justify-between">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => deleteInquiry(activeInquiry._id)}
+                  className="gap-1.5 text-xs text-[#DC2626] hover:bg-[#FEF2F2]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete Inquiry
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setActiveInquiry(null)}
+                  className="text-xs"
+                >
+                  Close
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Ticket Details & Thread Dialog */}
       <Dialog open={Boolean(activeTicket)} onOpenChange={(open) => !open && setActiveTicket(null)}>
