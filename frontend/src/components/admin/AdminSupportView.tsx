@@ -561,7 +561,10 @@ export function AdminSupportView() {
               </thead>
               <tbody className="divide-y divide-[#E5E7EB]">
                 {paginated.map((tkt) => (
-                  <tr key={tkt.id} className="transition-colors hover:bg-[#F9FAF9]/75">
+                  <tr
+                    key={tkt.id}
+                    className="transition-colors hover:bg-[#EEF3EE]/60 dark:bg-[#1A1E24] dark:hover:bg-[#233728]/50"
+                  >
                     <td className="px-4 py-3.5 font-mono text-xs font-bold text-[#1F2937]">
                       {tkt.ticketNumber}
                     </td>
@@ -746,9 +749,7 @@ export function AdminSupportView() {
                     {filteredInquiries.map((inq) => (
                       <tr
                         key={inq._id}
-                        className={`transition-colors hover:bg-[#F9FAF9]/75 dark:hover:bg-[#232933]/70 ${
-                          inq.status === "new" ? "bg-[#EEF3EE]/40 dark:bg-[#233728]/50" : ""
-                        }`}
+                        className="transition-colors hover:bg-[#EEF3EE]/60 dark:bg-[#1A1E24] dark:hover:bg-[#233728]/50"
                       >
                         <td className="px-4 py-3.5">
                           <p className="font-semibold text-[#1F2937]">{inq.fullName}</p>
