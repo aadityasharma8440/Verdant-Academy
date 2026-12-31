@@ -406,7 +406,7 @@ export function AdminSupportView() {
           className={`inline-flex items-center gap-2 rounded-[8px] px-4 py-2 text-sm font-medium transition-colors ${
             activeTab === "tickets"
               ? "bg-[#6B8F71] text-white shadow-xs"
-              : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F9FAF9] hover:text-[#1F2937]"
+              : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F9FAF9] hover:text-[#1F2937] dark:border-[#282E38] dark:bg-[#1A1E24] dark:text-[#D1D5DB] dark:hover:bg-[#232933] dark:hover:text-white"
           }`}
         >
           <LifeBuoy className="h-4 w-4" />
@@ -428,7 +428,7 @@ export function AdminSupportView() {
           className={`inline-flex items-center gap-2 rounded-[8px] px-4 py-2 text-sm font-medium transition-colors ${
             activeTab === "inquiries"
               ? "bg-[#6B8F71] text-white shadow-xs"
-              : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F9FAF9] hover:text-[#1F2937]"
+              : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F9FAF9] hover:text-[#1F2937] dark:border-[#282E38] dark:bg-[#1A1E24] dark:text-[#D1D5DB] dark:hover:bg-[#232933] dark:hover:text-white"
           }`}
         >
           <Inbox className="h-4 w-4" />
@@ -746,8 +746,8 @@ export function AdminSupportView() {
                     {filteredInquiries.map((inq) => (
                       <tr
                         key={inq._id}
-                        className={`transition-colors hover:bg-[#F9FAF9]/75 ${
-                          inq.status === "new" ? "bg-[#EEF3EE]/35" : ""
+                        className={`transition-colors hover:bg-[#F9FAF9]/75 dark:hover:bg-[#232933]/70 ${
+                          inq.status === "new" ? "bg-[#EEF3EE]/40 dark:bg-[#233728]/50" : ""
                         }`}
                       >
                         <td className="px-4 py-3.5">
@@ -853,7 +853,7 @@ export function AdminSupportView() {
 
           {activeInquiry && (
             <div className="space-y-4">
-              <div className="whitespace-pre-wrap rounded-[8px] border border-[#E5E7EB] bg-[#F9FAF9] p-4 text-sm leading-relaxed text-[#374151]">
+              <div className="whitespace-pre-wrap rounded-[8px] border border-[#E5E7EB] bg-[#F9FAF9] p-4 text-sm leading-relaxed text-[#374151] dark:border-[#282E38] dark:bg-[#151921] dark:text-[#E5E7EB]">
                 {activeInquiry.message}
               </div>
 
