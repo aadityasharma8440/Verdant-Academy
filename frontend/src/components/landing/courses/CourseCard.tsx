@@ -10,6 +10,7 @@ import { RatingStars } from "@/components/common/RatingStars";
 import { Tilt3DCard } from "@/components/common/animations/Tilt3DCard";
 import { useStore } from "@/context/StoreContext";
 import { useCurrency } from "@/providers/CurrencyProvider";
+import { getCourseDetailPath } from "@/lib/services/course.service";
 import { calculateDiscount, cn } from "@/lib/utils";
 import type { Course } from "@/types";
 
@@ -23,6 +24,7 @@ export function CourseCard({ course, className }: CourseCardProps) {
   const { formatPrice } = useCurrency();
   const saved = isWishlisted(course.id);
   const discount = calculateDiscount(course.originalPrice, course.price);
+  const courseHref = getCourseDetailPath(course);
 
   const fallbackImg = "/courses/modern-nextjs-fullstack-architecture.svg";
   const [imgSrc, setImgSrc] = useState<string>(
@@ -40,7 +42,7 @@ export function CourseCard({ course, className }: CourseCardProps) {
       >
       {/* Thumbnail */}
       <div className="relative aspect-[16/9] overflow-hidden border-b border-[#E5E7EB] bg-[#F9FAF9]">
-        <Link href={`/courses/${course.slug}`} className="block h-full w-full">
+        <Link href={courseHref} className="block h-full w-full">
           {!imgError ? (
             <Image
               src={imgSrc}
@@ -108,7 +110,7 @@ export function CourseCard({ course, className }: CourseCardProps) {
         </div>
 
         <h3 className="mt-2.5 line-clamp-2 text-base font-semibold leading-snug text-[#1F2937] transition-colors group-hover:text-[#374151]">
-          <Link href={`/courses/${course.slug}`}>{course.title}</Link>
+          <Link href={courseHref}>{course.title}</Link>
         </h3>
 
         <div className="mt-3 flex items-center gap-2.5">
@@ -159,7 +161,7 @@ export function CourseCard({ course, className }: CourseCardProps) {
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button asChild size="sm" className="w-full">
-              <Link href={`/courses/${course.slug}`}>View Course</Link>
+              <Link href={courseHref}>View Course</Link>
             </Button>
             <Button
               type="button"

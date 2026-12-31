@@ -20,6 +20,7 @@ import {
   User,
 } from "lucide-react";
 import { BrandLogo } from "@/components/common/BrandLogo";
+import { getCourseDetailPath } from "@/lib/services/course.service";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -456,7 +457,7 @@ export function Navbar() {
                       {quickResults.courses.map((course) => (
                         <Link
                           key={course.id}
-                          href={`/courses/${course.slug}`}
+                          href={getCourseDetailPath(course)}
                           onClick={() => setSearchOpen(false)}
                           className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-[#F9FAF9]"
                         >

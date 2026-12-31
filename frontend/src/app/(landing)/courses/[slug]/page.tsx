@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { CourseDetailClient } from "@/components/landing/courses/CourseDetailClient";
 import {
   fetchCourseReviewsApi,
   getAllCourses,
   getCourseBySlugAsync,
+  getCourseDetailPath,
   getRelatedCoursesAsync,
 } from "@/lib/services/course.service";
 import { getInstructorBySlug } from "@/lib/services/instructor.service";
@@ -47,6 +48,14 @@ export default async function CourseDetailPage({ params }: PageProps) {
     (await getCourseBySlugAsync(decoded)) ||
     (await getCourseBySlugAsync(rawSlug));
   if (!course) notFound();
+
+  const canonicalPath = getCourseDetailPath(course);
+  if (
+    canonicalPath === "/courses/python-programming" ||
+    canonicalPath === "/courses/full-stack-web-development"
+  ) {
+    redirect(canonicalPath);
+  }
 
   const instructor = getInstructorBySlug(course.instructorSlug);
   const [reviews, relatedCourses] = await Promise.all([

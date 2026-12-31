@@ -222,6 +222,29 @@ export async function fetchCoursesApi(options?: {
   return COURSES;
 }
 
+export function getCourseDetailPath(course: {
+  slug?: string;
+  title?: string;
+}): string {
+  const slug = String(course?.slug || "").trim().toLowerCase();
+  const title = String(course?.title || "").trim().toLowerCase();
+  if (slug.includes("python") || title.includes("python")) {
+    return "/courses/python-programming";
+  }
+  if (
+    slug.includes("full-stack") ||
+    slug.includes("fullstack") ||
+    slug.includes("mern") ||
+    title.includes("full-stack") ||
+    title.includes("fullstack") ||
+    title.includes("mern") ||
+    slug.includes("web-development")
+  ) {
+    return "/courses/full-stack-web-development";
+  }
+  return `/courses/${course?.slug || ""}`;
+}
+
 /**
  * Fetches a single course by slug from backend REST API with fallback
  */
