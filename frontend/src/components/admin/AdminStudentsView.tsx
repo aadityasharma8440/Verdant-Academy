@@ -148,7 +148,10 @@ export function AdminStudentsView() {
               </thead>
               <tbody className="divide-y divide-[#E5E7EB]">
                 {paginated.map((student) => (
-                  <tr key={student.id} className="transition-colors hover:bg-[#F9FAF9]/75">
+                  <tr
+                    key={student.id}
+                    className="transition-colors hover:bg-[#EEF3EE]/60 dark:bg-[#1A1E24] dark:hover:bg-[#233728]/50"
+                  >
                     {/* Student Name */}
                     <td className="min-w-[180px] px-4 py-3.5 align-middle">
                       <div className="flex items-center gap-3">

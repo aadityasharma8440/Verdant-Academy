@@ -327,11 +327,17 @@
 /* Hover & Focus States */
 .dark .hover\:bg-\[\#F9FAF9\]:hover,
 .dark .hover\:bg-\[\#f9faf9\]:hover,
+.dark .hover\:bg-\[\#F9FAF9\]\/75:hover,
+.dark .hover\:bg-\[\#f9faf9\]\/75:hover,
 .dark .focus\:bg-\[\#F9FAF9\]:focus,
 .dark .focus\:bg-\[\#f9faf9\]:focus,
 .dark [data-highlighted].focus\:bg-\[\#F9FAF9\],
 .dark [data-highlighted].focus\:bg-\[\#f9faf9\] {
   background-color: #222730 !important;
+}
+
+.dark tbody tr {
+  background-color: #1a1e24;
 }
 
 .dark .hover\:bg-\[\#F3F4F6\]:hover,
@@ -391,11 +397,11 @@
   border-color: #2e4436 !important;
 }
 
-.dark .divide-\[\#E5E7EB\] > *,
-.dark .divide-\[\#e5e7eb\] > *,
-.dark .divide-gray-200 > *,
-.dark .divide-\[\#E5E7EB\] > :not([hidden]) ~ :not([hidden]),
-.dark .divide-\[\#e5e7eb\] > :not([hidden]) ~ :not([hidden]),
+.dark .divide-\[\#E5E7EB\]>*,
+.dark .divide-\[\#e5e7eb\]>*,
+.dark .divide-gray-200>*,
+.dark .divide-\[\#E5E7EB\]> :not([hidden])~ :not([hidden]),
+.dark .divide-\[\#e5e7eb\]> :not([hidden])~ :not([hidden]),
 .dark :where(.divide-\[\#E5E7EB\] > :not(:last-child)),
 .dark :where(.divide-\[\#e5e7eb\] > :not(:last-child)),
 .dark :where(.divide-gray-200 > :not(:last-child)),
@@ -525,7 +531,7 @@
 
 /* Dialog & Popovers */
 .dark [role="dialog"],
-.dark [data-radix-popper-content-wrapper] > div {
+.dark [data-radix-popper-content-wrapper]>div {
   background-color: #1a1e24;
   border-color: #282e38;
   color: #f3f4f6;
@@ -612,6 +618,7 @@
   from {
     height: 0;
   }
+
   to {
     height: var(--radix-accordion-content-height);
   }
@@ -621,6 +628,7 @@
   from {
     height: var(--radix-accordion-content-height);
   }
+
   to {
     height: 0;
   }
@@ -636,28 +644,53 @@
 
 /* Dialog & Modal Transitions */
 @keyframes dialog-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes dialog-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes dialog-scale-in {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes dialog-scale-out {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.96); }
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 .dialog-overlay-animate[data-state="open"] {
   animation: dialog-fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
 .dialog-overlay-animate[data-state="closed"] {
   animation: dialog-fade-out 0.15s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
@@ -665,22 +698,38 @@
 .dialog-content-animate {
   transform-origin: center;
 }
+
 .dialog-content-animate[data-state="open"] {
   animation: dialog-scale-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
 .dialog-content-animate[data-state="closed"] {
   animation: dialog-scale-out 0.15s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
 /* Dropdown Menu Transitions */
 @keyframes dropdown-in {
-  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 @keyframes dropdown-out {
-  from { opacity: 1; transform: scale(1) translateY(0); }
-  to { opacity: 0; transform: scale(0.96) translateY(-4px); }
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
 }
 
 .dropdown-content-animate[data-state="open"],
@@ -688,6 +737,7 @@
   animation: dropdown-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   transform-origin: top;
 }
+
 .dropdown-content-animate[data-state="closed"],
 .select-content-animate[data-state="closed"] {
   animation: dropdown-out 0.12s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
@@ -696,24 +746,36 @@
 
 /* Dashboard Sidebar Drawer Transitions */
 @keyframes drawer-slide-in {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes drawer-slide-out {
-  from { transform: translateX(0); }
-  to { transform: translateX(-100%); }
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 .drawer-animate[data-state="open"] {
   animation: drawer-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
 .drawer-animate[data-state="closed"] {
   animation: drawer-slide-out 0.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
 /* Respect Reduced Motion across all CSS transitions */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

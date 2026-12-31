@@ -224,7 +224,10 @@ export function AdminInstructorApplicationsView() {
               </thead>
               <tbody className="divide-y divide-[#E5E7EB]">
                 {paginated.map((app) => (
-                  <tr key={app.id} className="transition-colors hover:bg-[#F9FAF9]/75">
+                  <tr
+                    key={app.id}
+                    className="transition-colors hover:bg-[#EEF3EE]/60 dark:bg-[#1A1E24] dark:hover:bg-[#233728]/50"
+                  >
                     {/* Applicant Name + Email */}
                     <td className="px-4 py-3.5">
                       <div>
